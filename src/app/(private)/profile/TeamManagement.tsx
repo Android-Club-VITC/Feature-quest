@@ -59,8 +59,7 @@ import { fetchUserTeam } from "@/src/services/FetchUserTeam";
 // }
 
 export default function TeamManagement({ user }: { user: User }) {
-  // const [team, setTeam] = useState<Team | null>(null);
-  // const [loading, setLoading] = useState(true);
+ 
   const [createTeamName, setCreateTeamName] = useState("");
   const [joinCode, setJoinCode] = useState("");
   const [isCreateDialogOpen, setIsCreateDialogOpen] = useState(false);
