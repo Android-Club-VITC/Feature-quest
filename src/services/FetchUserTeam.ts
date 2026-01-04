@@ -6,7 +6,8 @@ export interface Team {
   members: TeamMember[];
   teamleadId: string;
   teamleadName: string;
-  points: number;
+  pointsEarned: number;
+  currentPoints: number;
   logoUrl?: string;
   isVerified: boolean;
   createdAt: string;

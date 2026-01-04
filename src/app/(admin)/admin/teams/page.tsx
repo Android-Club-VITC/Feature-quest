@@ -52,7 +52,8 @@ interface Team {
   teamleadId: string;
   teamleadName: string;
   members: TeamMember[];
-  points: number;
+  pointsEarned: number;
+  currentPoints: number;
   isVerified: boolean;
   joinCode: string;
   createdAt: string;
@@ -175,7 +176,8 @@ export default function TeamsAdminPage() {
                   <TableHead>Team Name</TableHead>
                   <TableHead>Team Lead</TableHead>
                   <TableHead>Members</TableHead>
-                  <TableHead>Points</TableHead>
+                  <TableHead>Current Points</TableHead>
+                  <TableHead>Total Points</TableHead>
                   <TableHead>Status</TableHead>
                   <TableHead>Join Code</TableHead>
                   <TableHead>Created At</TableHead>
@@ -185,7 +187,7 @@ export default function TeamsAdminPage() {
               <TableBody>
                 {teams.length === 0 ? (
                   <TableRow>
-                    <TableCell colSpan={8} className="text-center">
+                    <TableCell colSpan={9} className="text-center">
                       No teams found
                     </TableCell>
                   </TableRow>
@@ -195,7 +197,8 @@ export default function TeamsAdminPage() {
                       <TableCell className="font-medium">{team.name}</TableCell>
                       <TableCell>{team.teamleadName}</TableCell>
                       <TableCell>{team.members?.length || 0} members</TableCell>
-                      <TableCell>{team.points}</TableCell>
+                      <TableCell>{team.currentPoints}</TableCell>
+                      <TableCell>{team.pointsEarned}</TableCell>
                       <TableCell>
                         <Badge
                           variant={team.isVerified ? "default" : "secondary"}
@@ -266,9 +269,15 @@ export default function TeamsAdminPage() {
                 </div>
                 <div>
                   <p className="text-sm font-medium text-muted-foreground">
-                    Points
+                    Current Points
                   </p>
-                  <p>{selectedTeam.points}</p>
+                  <p>{selectedTeam.currentPoints}</p>
+                </div>
+                <div>
+                  <p className="text-sm font-medium text-muted-foreground">
+                    Total Points
+                  </p>
+                  <p>{selectedTeam.pointsEarned}</p>
                 </div>
                 <div>
                   <p className="text-sm font-medium text-muted-foreground">

@@ -48,7 +48,8 @@ interface Team {
   members: TeamMember[];
   teamleadId: string;
   teamleadName: string;
-  points: number;
+  pointsEarned: number;
+  currentPoints: number;
   logoUrl?: string;
   isVerified: boolean;
   createdAt: string;
@@ -210,7 +211,8 @@ export function TeamManagement() {
                     {team.isVerified ? "Verified" : "Unverified"}
                   </Badge>
                   <span className="text-sm text-muted-foreground">
-                    {team.points} points
+                    Current: {team.currentPoints} | Total: {team.pointsEarned}{" "}
+                    points
                   </span>
                 </div>
               </div>

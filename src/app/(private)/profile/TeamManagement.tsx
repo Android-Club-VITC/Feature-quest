@@ -59,7 +59,6 @@ import { fetchUserTeam } from "@/src/services/FetchUserTeam";
 // }
 
 export default function TeamManagement({ user }: { user: User }) {
- 
   const [createTeamName, setCreateTeamName] = useState("");
   const [joinCode, setJoinCode] = useState("");
   const [isCreateDialogOpen, setIsCreateDialogOpen] = useState(false);
@@ -224,7 +223,8 @@ export default function TeamManagement({ user }: { user: User }) {
                     {team.isVerified ? "Verified" : "Unverified"}
                   </Badge>
                   <span className="text-sm text-muted-foreground">
-                    {team.points} points
+                    Current: {team.currentPoints} | Total: {team.pointsEarned}{" "}
+                    points
                   </span>
                 </div>
               </div>

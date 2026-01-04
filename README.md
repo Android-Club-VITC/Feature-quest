@@ -153,7 +153,8 @@ See `.env.example` for all required environment variables.
   joinCode: String,
   members: [ObjectId], // User references
   teamleadId: ObjectId, // User reference
-  points: Number,
+  pointsEarned: Number,
+  currentPoints: Number,
   isVerified: Boolean,
   createdAt: Date
 }

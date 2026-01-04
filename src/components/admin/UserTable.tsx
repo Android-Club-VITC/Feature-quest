@@ -49,7 +49,6 @@ export function UserTable({
             <TableHead>Role</TableHead>
             <TableHead>Team</TableHead>
             <TableHead>Created At</TableHead>
-            <TableHead>Points</TableHead>
             <TableHead>Ban Status</TableHead>
             <TableHead>Actions</TableHead>
           </TableRow>
@@ -76,7 +75,6 @@ export function UserTable({
               <TableCell>
                 {new Date(user.createdAt).toLocaleDateString()}
               </TableCell>
-              <TableCell>{user.points}</TableCell>
               <TableCell>
                 {user.banned ? (
                   <div className="space-y-1">

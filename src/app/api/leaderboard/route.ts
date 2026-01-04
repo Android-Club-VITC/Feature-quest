@@ -7,10 +7,10 @@ export async function GET() {
     const db = client.db();
     const teamsCollection = db.collection("teams");
 
-    // Fetch all verified teams sorted by points
+    // Fetch all verified teams sorted by total points
     const teams = await teamsCollection
       .find({ isVerified: true })
-      .sort({ points: -1 })
+      .sort({ pointsEarned: -1 })
       .toArray();
 
     // Add rank to each team
@@ -18,7 +18,8 @@ export async function GET() {
       rank: index + 1,
       id: team._id.toString(),
       name: team.name,
-      points: team.points || 0,
+      pointsEarned: team.pointsEarned || 0,
+      currentPoints: team.currentPoints || 0,
     }));
 
     return NextResponse.json(rankedTeams);

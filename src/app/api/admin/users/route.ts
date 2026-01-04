@@ -113,7 +113,6 @@ export async function GET(request: Request) {
           createdAt: user.createdAt,
           role: user.role || "user",
           username: user.username,
-          points: user.points || 0,
           banned: user.banned || false,
           banReason: user.banReason || null,
           banExpires: user.banExpires || null,

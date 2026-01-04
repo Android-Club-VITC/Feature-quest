@@ -29,7 +29,9 @@ export async function GET() {
     }
 
     // Get user details
-    const memberIds = team.members.map((id: mongoose.Types.ObjectId) => new ObjectId(id));
+    const memberIds = team.members.map(
+      (id: mongoose.Types.ObjectId) => new ObjectId(id)
+    );
     const teamLeadId = new ObjectId(team.teamleadId);
 
     const [membersData, teamLeadData] = await Promise.all([
@@ -58,7 +60,8 @@ export async function GET() {
         }),
         teamleadId: team.teamleadId.toString(),
         teamleadName: teamLeadData?.name || "Unknown",
-        points: team.points || 0,
+        pointsEarned: team.pointsEarned || 0,
+        currentPoints: team.currentPoints || 0,
         logoUrl: team.logoUrl,
         isVerified: team.isVerified || false,
         createdAt: team.createdAt,

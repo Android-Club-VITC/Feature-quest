@@ -4,7 +4,8 @@ export interface TeamLeaderboardItem {
   rank: number;
   id: string;
   name: string;
-  points: number;
+  pointsEarned: number;
+  currentPoints: number;
 }
 
 export const fetchTeamsLeaderBoard = async (): Promise<

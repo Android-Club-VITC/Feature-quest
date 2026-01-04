@@ -5,6 +5,7 @@ import {
   fetchTeamsLeaderBoard,
   TeamLeaderboardItem,
 } from "@/src/services/FetchLeaderBoard";
+import { fetchUserTeam } from "@/src/services/FetchUserTeam";
 import { useQuery } from "@tanstack/react-query";
 import {
   Table,
@@ -23,11 +24,19 @@ import {
 import { Skeleton } from "@/src/components/ui/skeleton";
 import { Badge } from "@/src/components/ui/badge";
 import { Trophy, Medal, Award } from "lucide-react";
+import { authClient } from "@/src/lib/auth-client";
 
 const LeaderBoardPage = () => {
+  const { data: session } = authClient.useSession();
   const { data, isLoading, error } = useQuery({
     queryKey: ["leaderboard"],
     queryFn: fetchTeamsLeaderBoard,
+  });
+
+  const { data: userTeam } = useQuery({
+    queryKey: ["user-team"],
+    queryFn: fetchUserTeam,
+    enabled: !!session?.user,
   });
 
   const getRankIcon = (rank: number) => {
@@ -106,7 +115,7 @@ const LeaderBoardPage = () => {
             Team Leaderboard
           </CardTitle>
           <p className="text-sm text-muted-foreground">
-            Top performing teams ranked by points
+            Top performing teams ranked by total points
           </p>
         </CardHeader>
         <CardContent>
@@ -116,28 +125,52 @@ const LeaderBoardPage = () => {
                 <TableRow>
                   <TableHead className="w-16">Rank</TableHead>
                   <TableHead>Team Name</TableHead>
-                  <TableHead className="text-right">Points</TableHead>
+                  <TableHead className="text-right">Current Points</TableHead>
+                  <TableHead className="text-right">Total Points</TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>
-                {data.map((team: TeamLeaderboardItem) => (
-                  <TableRow key={team.id}>
-                    <TableCell>
-                      <div className="flex items-center gap-2">
-                        {getRankIcon(team.rank)}
-                        <Badge variant={getRankBadgeVariant(team.rank)}>
-                          #{team.rank}
+                {data.map((team: TeamLeaderboardItem) => {
+                  const isUserTeam = userTeam && team.id === userTeam.id;
+                  return (
+                    <TableRow
+                      key={team.id}
+                      className={isUserTeam ? "bg-accent/20" : ""}
+                    >
+                      <TableCell>
+                        <div className="flex items-center gap-2">
+                          {getRankIcon(team.rank)}
+                          <Badge variant={getRankBadgeVariant(team.rank)}>
+                            #{team.rank}
+                          </Badge>
+                        </div>
+                      </TableCell>
+                      <TableCell className="font-medium">
+                        <div className="flex items-center gap-2">
+                          {team.name}
+                          {isUserTeam && (
+                            <Badge
+                              variant="default"
+                              className="bg-primary text-primary-foreground"
+                            >
+                              YOU
+                            </Badge>
+                          )}
+                        </div>
+                      </TableCell>
+                      <TableCell className="text-right">
+                        <Badge variant="secondary" className="font-mono">
+                          {team.currentPoints.toLocaleString()}
                         </Badge>
-                      </div>
-                    </TableCell>
-                    <TableCell className="font-medium">{team.name}</TableCell>
-                    <TableCell className="text-right">
-                      <Badge variant="secondary" className="font-mono">
-                        {team.points.toLocaleString()}
-                      </Badge>
-                    </TableCell>
-                  </TableRow>
-                ))}
+                      </TableCell>
+                      <TableCell className="text-right">
+                        <Badge variant="outline" className="font-mono">
+                          {team.pointsEarned.toLocaleString()}
+                        </Badge>
+                      </TableCell>
+                    </TableRow>
+                  );
+                })}
               </TableBody>
             </Table>
           ) : (
