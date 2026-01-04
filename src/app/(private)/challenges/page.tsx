@@ -1,0 +1,200 @@
+"use client";
+
+import React, { useState } from "react";
+import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
+import { Button } from "@/src/components/ui/button";
+import { Input } from "@/src/components/ui/input";
+import { Label } from "@/src/components/ui/label";
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from "@/src/components/ui/card";
+import { Badge } from "@/src/components/ui/badge";
+import { Skeleton } from "@/src/components/ui/skeleton";
+import { toast } from "sonner";
+import { authClient } from "@/src/lib/auth-client";
+import { fetchUserTeam } from "@/src/services/FetchUserTeam";
+
+interface Question {
+  id: string;
+  title: string;
+  description: string;
+  points: number;
+  category: string;
+  solved: boolean;
+}
+
+const ChallengesPage = () => {
+  const { data: session } = authClient.useSession();
+  const { data: userTeam } = useQuery({
+    queryKey: ["user-team"],
+    queryFn: fetchUserTeam,
+    enabled: !!session?.user,
+  });
+
+  const { data: questions, isLoading } = useQuery({
+    queryKey: ["questions"],
+    queryFn: async (): Promise<Question[]> => {
+      const response = await fetch("/api/questions");
+      if (!response.ok) throw new Error("Failed to fetch questions");
+      const data = await response.json();
+      return data.questions;
+    },
+    enabled: !!userTeam,
+  });
+
+  const queryClient = useQueryClient();
+
+  const submitMutation = useMutation({
+    mutationFn: async ({
+      questionId,
+      answer,
+    }: {
+      questionId: string;
+      answer: string;
+    }) => {
+      const response = await fetch("/api/questions/submit", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ questionId, answer }),
+      });
+      if (!response.ok) {
+        const error = await response.json();
+        throw new Error(error.error);
+      }
+      return response.json();
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["questions"] });
+      queryClient.invalidateQueries({ queryKey: ["user-team"] });
+      queryClient.invalidateQueries({ queryKey: ["leaderboard"] });
+      toast.success("Correct answer! Points awarded.");
+    },
+    onError: (error: Error) => {
+      toast.error(error.message);
+    },
+  });
+
+  const [answers, setAnswers] = useState<Record<string, string>>({});
+
+  const handleSubmit = (questionId: string) => {
+    const answer = answers[questionId]?.trim();
+    if (!answer) {
+      toast.error("Please enter an answer");
+      return;
+    }
+    submitMutation.mutate({ questionId, answer });
+  };
+
+  if (!session?.user) {
+    return (
+      <div className="container mx-auto py-8">
+        <Card>
+          <CardHeader>
+            <CardTitle>Access Denied</CardTitle>
+            <CardDescription>
+              Please sign in to view challenges.
+            </CardDescription>
+          </CardHeader>
+        </Card>
+      </div>
+    );
+  }
+
+  if (!userTeam) {
+    return (
+      <div className="container mx-auto py-8">
+        <Card>
+          <CardHeader>
+            <CardTitle>No Team</CardTitle>
+            <CardDescription>
+              You must be part of a verified team to access challenges.
+            </CardDescription>
+          </CardHeader>
+        </Card>
+      </div>
+    );
+  }
+
+  return (
+    <div className="container mx-auto py-8">
+      <div className="mb-8">
+        <h1 className="text-3xl font-bold">CTF Challenges</h1>
+        <p className="text-muted-foreground">
+          Solve challenges to earn points for your team!
+        </p>
+      </div>
+
+      {isLoading ? (
+        <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+          {[...Array(6)].map((_, i) => (
+            <Card key={i}>
+              <CardHeader>
+                <Skeleton className="h-6 w-3/4" />
+                <Skeleton className="h-4 w-1/2" />
+              </CardHeader>
+              <CardContent>
+                <Skeleton className="h-20 w-full" />
+              </CardContent>
+            </Card>
+          ))}
+        </div>
+      ) : (
+        <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+          {questions?.map((question) => (
+            <Card
+              key={question.id}
+              className={question.solved ? "border-green-500" : ""}
+            >
+              <CardHeader>
+                <div className="flex items-center justify-between">
+                  <CardTitle className="text-lg">{question.title}</CardTitle>
+                  <Badge variant={question.solved ? "default" : "secondary"}>
+                    {question.solved ? "Solved" : "Unsolved"}
+                  </Badge>
+                </div>
+                <CardDescription>
+                  <Badge variant="outline">{question.category}</Badge>
+                  <span className="ml-2">{question.points} points</span>
+                </CardDescription>
+              </CardHeader>
+              <CardContent className="space-y-4">
+                <p className="text-sm">{question.description}</p>
+                {!question.solved && (
+                  <div className="space-y-2">
+                    <Label htmlFor={`answer-${question.id}`}>Your Answer</Label>
+                    <Input
+                      id={`answer-${question.id}`}
+                      value={answers[question.id] || ""}
+                      onChange={(e) =>
+                        setAnswers((prev) => ({
+                          ...prev,
+                          [question.id]: e.target.value,
+                        }))
+                      }
+                      placeholder="Enter your flag..."
+                    />
+                    <Button
+                      onClick={() => handleSubmit(question.id)}
+                      disabled={submitMutation.isPending}
+                      className="w-full"
+                    >
+                      {submitMutation.isPending
+                        ? "Submitting..."
+                        : "Submit Answer"}
+                    </Button>
+                  </div>
+                )}
+              </CardContent>
+            </Card>
+          ))}
+        </div>
+      )}
+    </div>
+  );
+};
+
+export default ChallengesPage;

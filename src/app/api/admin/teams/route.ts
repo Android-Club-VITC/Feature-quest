@@ -70,6 +70,9 @@ export async function GET() {
           })),
           pointsEarned: team.pointsEarned || 0,
           currentPoints: team.currentPoints || 0,
+          solvedQuestions: (team.solvedQuestions || []).map((id: any) =>
+            id.toString()
+          ),
           isVerified: team.isVerified || false,
           joinCode: team.joinCode,
           createdAt: team.createdAt,

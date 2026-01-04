@@ -226,6 +226,9 @@ export default function TeamManagement({ user }: { user: User }) {
                     Current: {team.currentPoints} | Total: {team.pointsEarned}{" "}
                     points
                   </span>
+                  <span className="text-sm text-muted-foreground">
+                    Solved: {team.solvedQuestions.length} challenges
+                  </span>
                 </div>
               </div>
               {team.isTeamLead && (

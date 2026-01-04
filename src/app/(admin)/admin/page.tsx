@@ -185,7 +185,9 @@ const UsersPage = () => {
           </Button>
           <div>
             <h1 className="text-2xl font-bold">Admin Panel</h1>
-            <p className="text-muted-foreground">Manage users and teams</p>
+            <p className="text-muted-foreground">
+              System administration and management
+            </p>
           </div>
         </div>
         <div className="flex gap-2">
@@ -194,6 +196,9 @@ const UsersPage = () => {
           </Button>
           <Button variant="outline" asChild>
             <Link href="/admin/teams">Teams</Link>
+          </Button>
+          <Button variant="outline" asChild>
+            <Link href="/admin/questions">Questions</Link>
           </Button>
         </div>
       </div>

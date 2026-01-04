@@ -62,6 +62,9 @@ export async function GET() {
         teamleadName: teamLeadData?.name || "Unknown",
         pointsEarned: team.pointsEarned || 0,
         currentPoints: team.currentPoints || 0,
+        solvedQuestions: (team.solvedQuestions || []).map((id: any) =>
+          id.toString()
+        ),
         logoUrl: team.logoUrl,
         isVerified: team.isVerified || false,
         createdAt: team.createdAt,

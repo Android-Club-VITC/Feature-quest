@@ -8,6 +8,7 @@ export interface Team {
   teamleadName: string;
   pointsEarned: number;
   currentPoints: number;
+  solvedQuestions: string[];
   logoUrl?: string;
   isVerified: boolean;
   createdAt: string;

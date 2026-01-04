@@ -66,6 +66,12 @@ const Navbar = () => {
               >
                 Profile
               </Link>
+              <Link
+                href="/challenges"
+                className="text-sm hover:text-primary transition-colors"
+              >
+                Challenges
+              </Link>
             </>
           )}
         </div>

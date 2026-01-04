@@ -54,6 +54,7 @@ interface Team {
   members: TeamMember[];
   pointsEarned: number;
   currentPoints: number;
+  solvedQuestions: string[];
   isVerified: boolean;
   joinCode: string;
   createdAt: string;
@@ -151,7 +152,9 @@ export default function TeamsAdminPage() {
           </Button>
           <div>
             <h1 className="text-2xl font-bold">Admin Panel</h1>
-            <p className="text-muted-foreground">Manage users and teams</p>
+            <p className="text-muted-foreground">
+              System administration and management
+            </p>
           </div>
         </div>
         <div className="flex gap-2">
@@ -160,6 +163,9 @@ export default function TeamsAdminPage() {
           </Button>
           <Button variant="default" asChild>
             <Link href="/admin/teams">Teams</Link>
+          </Button>
+          <Button variant="outline" asChild>
+            <Link href="/admin/questions">Questions</Link>
           </Button>
         </div>
       </div>
@@ -178,6 +184,7 @@ export default function TeamsAdminPage() {
                   <TableHead>Members</TableHead>
                   <TableHead>Current Points</TableHead>
                   <TableHead>Total Points</TableHead>
+                  <TableHead>Solved Questions</TableHead>
                   <TableHead>Status</TableHead>
                   <TableHead>Join Code</TableHead>
                   <TableHead>Created At</TableHead>
@@ -187,7 +194,7 @@ export default function TeamsAdminPage() {
               <TableBody>
                 {teams.length === 0 ? (
                   <TableRow>
-                    <TableCell colSpan={9} className="text-center">
+                    <TableCell colSpan={10} className="text-center">
                       No teams found
                     </TableCell>
                   </TableRow>
@@ -199,6 +206,9 @@ export default function TeamsAdminPage() {
                       <TableCell>{team.members?.length || 0} members</TableCell>
                       <TableCell>{team.currentPoints}</TableCell>
                       <TableCell>{team.pointsEarned}</TableCell>
+                      <TableCell>
+                        {(team.solvedQuestions || []).length}
+                      </TableCell>
                       <TableCell>
                         <Badge
                           variant={team.isVerified ? "default" : "secondary"}
@@ -278,6 +288,12 @@ export default function TeamsAdminPage() {
                     Total Points
                   </p>
                   <p>{selectedTeam.pointsEarned}</p>
+                </div>
+                <div>
+                  <p className="text-sm font-medium text-muted-foreground">
+                    Solved Questions
+                  </p>
+                  <p>{(selectedTeam.solvedQuestions || []).length}</p>
                 </div>
                 <div>
                   <p className="text-sm font-medium text-muted-foreground">
