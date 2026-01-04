@@ -38,10 +38,12 @@ export async function POST(request: Request) {
     }
 
     // Check if already solved
-    const solvedQuestions = team.solvedQuestions || [];
+    const solvedQuestions = (team.solvedQuestions || []).map((id: ObjectId) =>
+      id.toString()
+    );
     if (solvedQuestions.includes(questionId)) {
       return NextResponse.json(
-        { error: "Question already solved" },
+        { error: "Question already solved by your team" },
         { status: 400 }
       );
     }

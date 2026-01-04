@@ -67,11 +67,17 @@ const ChallengesPage = () => {
       }
       return response.json();
     },
-    onSuccess: () => {
+    onSuccess: (data, variables) => {
       queryClient.invalidateQueries({ queryKey: ["questions"] });
       queryClient.invalidateQueries({ queryKey: ["user-team"] });
       queryClient.invalidateQueries({ queryKey: ["leaderboard"] });
       toast.success("Correct answer! Points awarded.");
+      // Clear the answer input for the solved question
+      setAnswers((prev) => {
+        const updated = { ...prev };
+        delete updated[variables.questionId];
+        return updated;
+      });
     },
     onError: (error: Error) => {
       toast.error(error.message);
@@ -163,7 +169,17 @@ const ChallengesPage = () => {
               </CardHeader>
               <CardContent className="space-y-4">
                 <p className="text-sm">{question.description}</p>
-                {!question.solved && (
+                {question.solved ? (
+                  <div className="bg-green-50 dark:bg-green-950 border border-green-200 dark:border-green-800 rounded-lg p-4 text-center">
+                    <p className="text-green-700 dark:text-green-300 font-semibold">
+                      ✓ Already Solved
+                    </p>
+                    <p className="text-sm text-green-600 dark:text-green-400 mt-1">
+                      Your team has earned {question.points} points from this
+                      challenge
+                    </p>
+                  </div>
+                ) : (
                   <div className="space-y-2">
                     <Label htmlFor={`answer-${question.id}`}>Your Answer</Label>
                     <Input

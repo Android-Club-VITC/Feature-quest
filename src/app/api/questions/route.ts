@@ -1,7 +1,6 @@
 import { NextResponse } from "next/server";
 import { getSession } from "@/src/lib/auth-server";
 import clientPromise from "@/src/lib/mongo";
-import QuestionModel from "@/src/models/question.model";
 import { ObjectId } from "mongodb";
 
 export async function GET() {
@@ -33,7 +32,9 @@ export async function GET() {
     const questions = await questionsCollection.find({}).toArray();
 
     // Mark solved questions
-    const solvedQuestionIds = team.solvedQuestions || [];
+    const solvedQuestionIds = (team.solvedQuestions || []).map((id: ObjectId) =>
+      id.toString()
+    );
     const questionsWithStatus = questions.map((q) => ({
       id: q._id.toString(),
       title: q.title,

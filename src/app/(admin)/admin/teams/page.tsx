@@ -19,6 +19,7 @@ import {
 import { Badge } from "@/src/components/ui/badge";
 import { Skeleton } from "@/src/components/ui/skeleton";
 import { toast } from "sonner";
+import { AdminNav } from "@/src/components/admin";
 import {
   Dialog,
   DialogContent,
@@ -37,8 +38,6 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from "@/src/components/ui/alert-dialog";
-import { ArrowLeft } from "lucide-react";
-import Link from "next/link";
 
 interface TeamMember {
   id: string;
@@ -60,10 +59,20 @@ interface Team {
   createdAt: string;
 }
 
+interface Question {
+  id: string;
+  title: string;
+  description: string;
+  points: number;
+  category: string;
+}
+
 export default function TeamsAdminPage() {
   const [teams, setTeams] = useState<Team[]>([]);
+  const [questions, setQuestions] = useState<Question[]>([]);
   const [loading, setLoading] = useState(true);
   const [selectedTeam, setSelectedTeam] = useState<Team | null>(null);
+  const [teamForQuestions, setTeamForQuestions] = useState<Team | null>(null);
   const [isVerifying, setIsVerifying] = useState(false);
   const [teamToVerify, setTeamToVerify] = useState<Team | null>(null);
   const [teamToUnverify, setTeamToUnverify] = useState<Team | null>(null);
@@ -86,8 +95,25 @@ export default function TeamsAdminPage() {
     }
   };
 
+  const fetchQuestions = async () => {
+    try {
+      const response = await fetch("/api/admin/questions");
+      const data = await response.json();
+
+      if (response.ok) {
+        setQuestions(data.questions);
+      } else {
+        toast.error(data.error || "Failed to fetch questions");
+      }
+    } catch (error) {
+      console.error("Error fetching questions:", error);
+      toast.error("Failed to fetch questions");
+    }
+  };
+
   useEffect(() => {
     fetchTeams();
+    fetchQuestions();
   }, []);
 
   const handleVerifyTeam = async (teamId: string, verify: boolean) => {
@@ -143,32 +169,7 @@ export default function TeamsAdminPage() {
 
   return (
     <div className="container mx-auto p-4">
-      <div className="flex items-center justify-between mb-4">
-        <div className="flex items-center gap-4">
-          <Button variant="outline" size="icon" asChild>
-            <Link href="/dashboard">
-              <ArrowLeft className="h-4 w-4" />
-            </Link>
-          </Button>
-          <div>
-            <h1 className="text-2xl font-bold">Admin Panel</h1>
-            <p className="text-muted-foreground">
-              System administration and management
-            </p>
-          </div>
-        </div>
-        <div className="flex gap-2">
-          <Button variant="outline" asChild>
-            <Link href="/admin">Users</Link>
-          </Button>
-          <Button variant="default" asChild>
-            <Link href="/admin/teams">Teams</Link>
-          </Button>
-          <Button variant="outline" asChild>
-            <Link href="/admin/questions">Questions</Link>
-          </Button>
-        </div>
-      </div>
+      <AdminNav />
 
       <Card>
         <CardHeader>
@@ -230,6 +231,13 @@ export default function TeamsAdminPage() {
                             onClick={() => setSelectedTeam(team)}
                           >
                             View Details
+                          </Button>
+                          <Button
+                            variant="ghost"
+                            size="sm"
+                            onClick={() => setTeamForQuestions(team)}
+                          >
+                            View Questions
                           </Button>
                           {!team.isVerified ? (
                             <Button
@@ -409,6 +417,101 @@ export default function TeamsAdminPage() {
           </AlertDialogFooter>
         </AlertDialogContent>
       </AlertDialog>
+
+      {/* Team Questions Dialog - Shows solved questions */}
+      <Dialog
+        open={!!teamForQuestions}
+        onOpenChange={() => setTeamForQuestions(null)}
+      >
+        <DialogContent className="max-w-2xl">
+          <DialogHeader>
+            <DialogTitle>{teamForQuestions?.name}</DialogTitle>
+            <DialogDescription>Questions solved by this team</DialogDescription>
+          </DialogHeader>
+          {teamForQuestions && (
+            <div className="space-y-4">
+              <div className="grid grid-cols-3 gap-4">
+                <div>
+                  <p className="text-sm font-medium text-muted-foreground">
+                    Current Points
+                  </p>
+                  <p className="text-lg font-semibold">
+                    {teamForQuestions.currentPoints}
+                  </p>
+                </div>
+                <div>
+                  <p className="text-sm font-medium text-muted-foreground">
+                    Total Points
+                  </p>
+                  <p className="text-lg font-semibold">
+                    {teamForQuestions.pointsEarned}
+                  </p>
+                </div>
+                <div>
+                  <p className="text-sm font-medium text-muted-foreground">
+                    Questions Solved
+                  </p>
+                  <p className="text-lg font-semibold">
+                    {(teamForQuestions.solvedQuestions || []).length}
+                  </p>
+                </div>
+              </div>
+
+              <div>
+                <p className="text-sm font-medium text-muted-foreground mb-2">
+                  Solved Questions (
+                  {(teamForQuestions.solvedQuestions || []).length})
+                </p>
+                <div className="space-y-2 max-h-[400px] overflow-y-auto">
+                  {(teamForQuestions.solvedQuestions || []).length > 0 ? (
+                    (teamForQuestions.solvedQuestions || []).map((qId) => {
+                      const question = questions.find((q) => q.id === qId);
+                      return question ? (
+                        <div
+                          key={qId}
+                          className="flex items-center justify-between p-3 border rounded-lg hover:bg-accent transition-colors"
+                        >
+                          <div className="flex-1">
+                            <p className="font-medium">{question.title}</p>
+                            <div className="flex items-center gap-2 mt-1">
+                              <Badge variant="outline" className="text-xs">
+                                {question.category}
+                              </Badge>
+                              <span className="text-sm text-muted-foreground">
+                                {question.points} points
+                              </span>
+                            </div>
+                          </div>
+                          <Badge variant="default">✓ Solved</Badge>
+                        </div>
+                      ) : (
+                        <div
+                          key={qId}
+                          className="p-3 border rounded-lg text-muted-foreground"
+                        >
+                          Question not found (ID: {qId})
+                        </div>
+                      );
+                    })
+                  ) : (
+                    <div className="text-center py-12 text-muted-foreground">
+                      <p className="text-lg">No questions solved yet</p>
+                      <p className="text-sm mt-1">
+                        This team hasn&apos;t completed any challenges
+                      </p>
+                    </div>
+                  )}
+                </div>
+              </div>
+            </div>
+          )}
+          <DialogFooter>
+            <Button variant="outline" onClick={() => setTeamForQuestions(null)}>
+              Close
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }
