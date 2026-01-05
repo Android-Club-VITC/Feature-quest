@@ -62,10 +62,11 @@ export async function POST(request: NextRequest) {
     }
 
     // Add user to team
-    await teamsCollection.updateOne(
-      { _id: team._id },
-      { $push: { members: userId } as any, $set: { updatedAt: new Date() } }
-    );
+    await teamsCollection.updateOne({ _id: team._id }, {
+      $push: { members: userId },
+      $set: { updatedAt: new Date() },
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    } as any);
 
     // Update user's teamId field
     await usersCollection.updateOne(

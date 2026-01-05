@@ -153,7 +153,7 @@ const ChallengesPage = () => {
           {questions?.map((question) => (
             <Card
               key={question.id}
-              className={question.solved ? "border-green-500" : ""}
+              className={question.solved ? "border-chart-4" : ""}
             >
               <CardHeader>
                 <div className="flex items-center justify-between">
@@ -170,11 +170,11 @@ const ChallengesPage = () => {
               <CardContent className="space-y-4">
                 <p className="text-sm">{question.description}</p>
                 {question.solved ? (
-                  <div className="bg-green-50 dark:bg-green-950 border border-green-200 dark:border-green-800 rounded-lg p-4 text-center">
-                    <p className="text-green-700 dark:text-green-300 font-semibold">
+                  <div className="bg-chart-4/10 dark:bg-chart-4/20 border border-chart-4/20 dark:border-chart-4/30 rounded-lg p-4 text-center">
+                    <p className="text-chart-4 font-semibold">
                       ✓ Already Solved
                     </p>
-                    <p className="text-sm text-green-600 dark:text-green-400 mt-1">
+                    <p className="text-sm text-chart-4/80 dark:text-chart-4/70 mt-1">
                       Your team has earned {question.points} points from this
                       challenge
                     </p>

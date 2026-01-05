@@ -1,11 +1,28 @@
 import { NextResponse } from "next/server";
-import { getSession } from "@/src/lib/auth-server";
+import { auth } from "@/src/lib/auth";
+import { headers } from "next/headers";
+import mongoose from "mongoose";
 import clientPromise from "@/src/lib/mongo";
 
 export async function GET() {
   try {
-    const session = await getSession();
-    if (!session?.user?.id || session.user.role !== "admin") {
+    const session = await auth.api.getSession({
+      headers: await headers(),
+    });
+    if (!session) {
+      return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+    }
+
+    const { error, success } = await auth.api.userHasPermission({
+      body: {
+        userId: session.user.id,
+        permissions: {
+          user: ["create"],
+        },
+      },
+      headers: await headers(),
+    });
+    if (error || !success) {
       return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
     }
 
@@ -21,7 +38,9 @@ export async function GET() {
       description: question.description,
       points: question.points,
       category: question.category,
-      solvedBy: (question.solvedBy || []).map((id: any) => id.toString()),
+      solvedBy: (question.solvedBy || []).map((id: mongoose.Types.ObjectId) =>
+        id.toString()
+      ),
     }));
 
     return NextResponse.json({ questions: questionsWithDetails });
@@ -36,8 +55,23 @@ export async function GET() {
 
 export async function POST(request: Request) {
   try {
-    const session = await getSession();
-    if (!session?.user?.id || session.user.role !== "admin") {
+    const session = await auth.api.getSession({
+      headers: await headers(),
+    });
+    if (!session) {
+      return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+    }
+
+    const { error, success } = await auth.api.userHasPermission({
+      body: {
+        userId: session.user.id,
+        permissions: {
+          user: ["create"],
+        },
+      },
+      headers: await headers(),
+    });
+    if (error || !success) {
       return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
     }
 

@@ -2,16 +2,9 @@
 
 import { useState } from "react";
 import { useForm } from "react-hook-form";
-import Link from "next/link";
 import { cn } from "@/src/lib/utils";
 import { Button } from "@/src/components/ui/button";
-import {
-  Field,
-  FieldDescription,
-  FieldGroup,
-  FieldLabel,
-  FieldSeparator,
-} from "@/src/components/ui/field";
+import { Field, FieldGroup, FieldLabel } from "@/src/components/ui/field";
 import { Input } from "@/src/components/ui/input";
 import { authClient } from "@/src/lib/auth-client";
 import { toast } from "sonner";
@@ -28,16 +21,7 @@ export function SignupForm({
   ...props
 }: React.ComponentProps<"form">) {
   const [loading, setLoading] = useState(false);
-  const [googleLoading, setGoogleLoading] = useState(false);
   const [serverError, setServerError] = useState<string | null>(null);
-
-  const handleGoogleSignUp = async () => {
-    setGoogleLoading(true);
-    await authClient.signIn.social({
-      provider: "google",
-      callbackURL: "/dashboard",
-    });
-  };
 
   const {
     register,

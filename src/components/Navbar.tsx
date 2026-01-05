@@ -41,9 +41,9 @@ const Navbar = () => {
       <div className="flex items-center space-x-6">
         <Link
           href="/"
-          className="text-xl font-bold hover:text-primary transition-colors"
+          className="text-xl font-bold hover:text-primary transition-colors bg-linear-to-r from-primary to-accent bg-clip-text text-transparent"
         >
-          AC Event
+          Feature Quest
         </Link>
         <div className="hidden md:flex items-center space-x-4">
           <Link
@@ -71,6 +71,12 @@ const Navbar = () => {
                 className="text-sm hover:text-primary transition-colors"
               >
                 Challenges
+              </Link>
+              <Link
+                href="/leaderboard"
+                className="text-sm hover:text-primary transition-colors"
+              >
+                Leaderboard
               </Link>
             </>
           )}

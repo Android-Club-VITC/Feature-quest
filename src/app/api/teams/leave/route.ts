@@ -51,10 +51,11 @@ export async function POST() {
     }
 
     // Remove user from team
-    await teamsCollection.updateOne(
-      { _id: team._id },
-      { $pull: { members: userId } as any, $set: { updatedAt: new Date() } }
-    );
+    await teamsCollection.updateOne({ _id: team._id }, {
+      $pull: { members: userId },
+      $set: { updatedAt: new Date() },
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    } as any);
 
     // Update user's teamId field
     await usersCollection.updateOne(

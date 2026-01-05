@@ -11,15 +11,18 @@ import {
 
 const HomePage = () => {
   return (
-    <div className="min-h-screen bg-gradient-to-br from-background to-muted dark:from-background dark:to-muted">
+    <div className="min-h-screen bg-linear-to-br from-background via-muted to-accent/10 dark:from-background dark:via-muted dark:to-accent/10">
       <div className="container mx-auto px-4 py-16">
         <div className="text-center mb-16">
           <h1 className="text-4xl md:text-6xl font-bold text-foreground mb-6">
-            Welcome to <span className="text-primary">Our Platform</span>
+            Welcome to{" "}
+            <span className="bg-linear-to-r from-primary to-accent bg-clip-text text-transparent">
+              Feature Quest
+            </span>
           </h1>
           <p className="text-xl text-muted-foreground mb-8 max-w-2xl mx-auto">
-            Explore all the features and sections of our application. Navigate
-            to different areas using the buttons below.
+            Play exciting games to earn points, bid on amazing features, and
+            build exclusive apps!
           </p>
           <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4 justify-center max-w-4xl mx-auto">
             <Link href="/signin">
@@ -27,24 +30,19 @@ const HomePage = () => {
                 Sign In
               </Button>
             </Link>
-            <Link href="/dashboard">
+            <Link href="/challenges">
               <Button size="lg" variant="outline" className="w-full">
-                Dashboard
-              </Button>
-            </Link>
-            <Link href="/profile">
-              <Button size="lg" variant="outline" className="w-full">
-                Profile
-              </Button>
-            </Link>
-            <Link href="/admin">
-              <Button size="lg" variant="outline" className="w-full">
-                Admin Panel
+                Play Games
               </Button>
             </Link>
             <Link href="/leaderboard">
               <Button size="lg" variant="outline" className="w-full">
                 Leaderboard
+              </Button>
+            </Link>
+            <Link href="/dashboard">
+              <Button size="lg" variant="outline" className="w-full">
+                Dashboard
               </Button>
             </Link>
           </div>
@@ -53,92 +51,58 @@ const HomePage = () => {
         <div className="grid md:grid-cols-3 gap-8 max-w-6xl mx-auto">
           <Card>
             <CardHeader>
-              <CardTitle>Authentication</CardTitle>
+              <CardTitle>Play Games</CardTitle>
               <CardDescription>
-                Sign in to access your personalized dashboard and account
-                features.
+                Engage in fun and challenging games to earn points.
               </CardDescription>
             </CardHeader>
             <CardContent>
               <p className="text-sm text-muted-foreground">
-                Secure login system with password reset and account management.
+                Dive into exciting challenges and accumulate points with every
+                win.
               </p>
             </CardContent>
           </Card>
 
           <Card>
             <CardHeader>
-              <CardTitle>Dashboard</CardTitle>
+              <CardTitle>Earn Points</CardTitle>
               <CardDescription>
-                View your personalized dashboard with all your important
-                information.
+                Accumulate points through gameplay and achievements.
               </CardDescription>
             </CardHeader>
             <CardContent>
               <p className="text-sm text-muted-foreground">
-                Access your main dashboard to see updates, statistics, and quick
-                actions.
+                The more you play, the more points you earn. Climb the ranks!
               </p>
             </CardContent>
           </Card>
 
           <Card>
             <CardHeader>
-              <CardTitle>Profile Management</CardTitle>
+              <CardTitle>Bid for Features</CardTitle>
               <CardDescription>
-                Manage your profile settings and personal information.
+                Use your hard-earned points to bid on exclusive features.
               </CardDescription>
             </CardHeader>
             <CardContent>
               <p className="text-sm text-muted-foreground">
-                Update your profile, change settings, and manage your account
-                preferences.
+                Participate in auctions for amazing features and upgrades.
               </p>
             </CardContent>
           </Card>
 
           <Card>
             <CardHeader>
-              <CardTitle>Admin Panel</CardTitle>
+              <CardTitle>Build Apps</CardTitle>
               <CardDescription>
-                Administrative controls for managing users and system settings.
+                Build exclusive apps using the features you&apos;ve bidded on.
               </CardDescription>
             </CardHeader>
             <CardContent>
               <p className="text-sm text-muted-foreground">
-                Access administrative features to manage users, view analytics,
-                and configure the system.
-              </p>
-            </CardContent>
-          </Card>
-
-          <Card>
-            <CardHeader>
-              <CardTitle>Google Sign-In</CardTitle>
-              <CardDescription>
-                Seamless single sign-on with your Google account—no passwords to
-                manage.
-              </CardDescription>
-            </CardHeader>
-            <CardContent>
-              <p className="text-sm text-muted-foreground">
-                Connect instantly using Google OAuth for faster, more secure
-                access to your workspace.
-              </p>
-            </CardContent>
-          </Card>
-
-          <Card>
-            <CardHeader>
-              <CardTitle>API Endpoints</CardTitle>
-              <CardDescription>
-                Explore various API endpoints for different functionalities.
-              </CardDescription>
-            </CardHeader>
-            <CardContent>
-              <p className="text-sm text-muted-foreground">
-                Test and interact with different API endpoints for public and
-                private access.
+                Unlock premium features through bidding and create your own
+                amazing apps.
               </p>
             </CardContent>
           </Card>
@@ -147,15 +111,74 @@ const HomePage = () => {
             <CardHeader>
               <CardTitle>Leaderboard</CardTitle>
               <CardDescription>
-                View the top users ranked by their points.
+                Check your ranking among top players.
               </CardDescription>
             </CardHeader>
             <CardContent>
               <p className="text-sm text-muted-foreground">
-                Check out the leaderboard to see how you rank among other users.
+                See how you stack up against other players and aim for the top.
               </p>
             </CardContent>
           </Card>
+
+          <Card>
+            <CardHeader>
+              <CardTitle>Profile</CardTitle>
+              <CardDescription>
+                Manage your account and track your progress.
+              </CardDescription>
+            </CardHeader>
+            <CardContent>
+              <p className="text-sm text-muted-foreground">
+                Update your profile, view stats, and customize your experience.
+              </p>
+            </CardContent>
+          </Card>
+        </div>
+
+        <div className="mt-16 text-center">
+          <h2 className="text-3xl font-bold mb-8 text-foreground">
+            How It Works
+          </h2>
+          <div className="grid md:grid-cols-3 gap-8 max-w-4xl mx-auto">
+            <div className="flex flex-col items-center">
+              <div className="text-4xl font-bold text-primary mb-4">1</div>
+              <h3 className="text-xl font-semibold mb-2">Play Games</h3>
+              <p className="text-muted-foreground">
+                Engage in exciting challenges and earn points with every win.
+              </p>
+            </div>
+            <div className="flex flex-col items-center">
+              <div className="text-4xl font-bold text-primary mb-4">2</div>
+              <h3 className="text-xl font-semibold mb-2">Bid on Features</h3>
+              <p className="text-muted-foreground">
+                Use your points to bid on exclusive and innovative features.
+              </p>
+            </div>
+            <div className="flex flex-col items-center">
+              <div className="text-4xl font-bold text-primary mb-4">3</div>
+              <h3 className="text-xl font-semibold mb-2">Build Apps</h3>
+              <p className="text-muted-foreground">
+                Create amazing apps using the features you&apos;ve successfully
+                bidded on.
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <div className="mt-16 text-center">
+          <h2 className="text-3xl font-bold mb-8 text-foreground">
+            Ready to Start Your Quest?
+          </h2>
+          <p className="text-xl text-muted-foreground mb-8 max-w-2xl mx-auto">
+            Join thousands of users building the future of apps through gaming
+            and innovation.
+          </p>
+          <Link href="/signin">
+            <Button size="lg" className="px-8">
+              Get Started
+            </Button>
+          </Link>
         </div>
       </div>
     </div>

@@ -9,7 +9,6 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/src/components/ui/select";
-import { SearchFilters } from "./types";
 
 interface SearchAndFilterProps {
   searchValue: string;

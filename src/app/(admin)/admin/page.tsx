@@ -19,7 +19,6 @@ import {
   BanUserDialog,
   UnbanConfirmationDialog,
   User,
-  AdminNav,
 } from "@/src/components/admin";
 
 const UsersPage = () => {
@@ -174,9 +173,7 @@ const UsersPage = () => {
   const totalPages = Math.ceil(total / pageSize);
 
   return (
-    <div className="container mx-auto p-6 space-y-6">
-      <AdminNav />
-
+    <div className="space-y-6">
       <Card>
         <CardHeader>
           <div className="flex justify-between items-start">

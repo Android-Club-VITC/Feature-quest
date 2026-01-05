@@ -24,19 +24,19 @@ export default async function ProfilePage() {
             </CardHeader>
             <CardContent className="space-y-4">
               <div>
-                <label className="block text-sm font-medium text-gray-700">
+                <label className="block text-sm font-medium text-muted-foreground">
                   Name
                 </label>
                 <p className="mt-1 text-lg">{user.name}</p>
               </div>
               <div>
-                <label className="block text-sm font-medium text-gray-700">
+                <label className="block text-sm font-medium text-muted-foreground">
                   Email
                 </label>
                 <p className="mt-1 text-lg">{user.email}</p>
               </div>
               <div>
-                <label className="block text-sm font-medium text-gray-700">
+                <label className="block text-sm font-medium text-muted-foreground">
                   Email Verified
                 </label>
                 <p className="mt-1 text-lg">
@@ -45,7 +45,7 @@ export default async function ProfilePage() {
               </div>
               {user.image && (
                 <div>
-                  <label className="block text-sm font-medium text-gray-700">
+                  <label className="block text-sm font-medium text-muted-foreground">
                     Profile Image
                   </label>
                   <Image

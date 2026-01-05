@@ -19,7 +19,6 @@ import {
 import { Badge } from "@/src/components/ui/badge";
 import { Skeleton } from "@/src/components/ui/skeleton";
 import { toast } from "sonner";
-import { AdminNav } from "@/src/components/admin";
 import {
   Dialog,
   DialogContent,
@@ -150,7 +149,7 @@ export default function TeamsAdminPage() {
 
   if (loading) {
     return (
-      <div className="container mx-auto p-4">
+      <div className="p-4">
         <Card>
           <CardHeader>
             <CardTitle>Teams Management</CardTitle>
@@ -168,9 +167,7 @@ export default function TeamsAdminPage() {
   }
 
   return (
-    <div className="container mx-auto p-4">
-      <AdminNav />
-
+    <div className="p-4">
       <Card>
         <CardHeader>
           <CardTitle>Teams Management</CardTitle>
@@ -381,7 +378,7 @@ export default function TeamsAdminPage() {
               onClick={() =>
                 teamToVerify && handleVerifyTeam(teamToVerify.id, true)
               }
-              className="bg-green-600 hover:bg-green-700"
+              className="bg-chart-4 hover:bg-chart-4/90"
             >
               Verify Team
             </AlertDialogAction>
@@ -410,7 +407,7 @@ export default function TeamsAdminPage() {
               onClick={() =>
                 teamToUnverify && handleVerifyTeam(teamToUnverify.id, false)
               }
-              className="bg-red-600 hover:bg-red-700"
+              className="bg-destructive hover:bg-destructive/90"
             >
               Unverify Team
             </AlertDialogAction>

@@ -1,0 +1,471 @@
+<!DOCTYPE html>
+<html class="light" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Feature Quest - Retro Light Edition</title>
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&amp;family=VT323&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    colors: {
+                        "retro-bg": "#f8fafc", // Light/White Arcade Cabinet Plastic
+                        "retro-card": "#ffffff", // Pure White
+                        "retro-green": "#16a34a", // Mario Pipe Green
+                        "retro-pink": "#dc2626", // Arcade Red
+                        "retro-yellow": "#ca8a04", // Coin Gold
+                        "retro-blue": "#2563eb", // Player 1 Blue
+                        "pixel-dark": "#0f172a", // Dark Slate for strong contrast
+                        "pixel-light": "#f1f5f9", // Light Slate
+                    },
+                    fontFamily: {
+                        "arcade": ['"Press Start 2P"', "cursive"],
+                        "terminal": ['"VT323"', "monospace"]
+                    },
+                    backgroundImage: {
+                        'pixel-pattern': "url(\"data:image/svg+xml,%3Csvg width='6' height='6' viewBox='0 0 6 6' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='%23000000' fill-opacity='0.05' fill-rule='evenodd'%3E%3Cpath d='M5 0h1L0 6V5zM6 5v1H5z'/%3E%3C/g%3E%3C/svg%3E\")",
+                        'scanlines': "linear-gradient(rgba(0, 0, 0, 0) 50%, rgba(0, 0, 0, 0.05) 50%), linear-gradient(90deg, rgba(255, 0, 0, 0.03), rgba(0, 255, 0, 0.01), rgba(0, 0, 255, 0.03))",
+                        'pattern-checkers': "url(\"data:image/svg+xml,%3Csvg width='20' height='20' viewBox='0 0 20 20' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='%23000000' fill-opacity='0.05' fill-rule='evenodd'%3E%3Cpath d='M0 0h10v10H0zm10 10h10v10H10z'/%3E%3C/g%3E%3C/svg%3E\")"
+                    },
+                    boxShadow: {
+                        'pixel': '4px 4px 0px 0px rgba(0,0,0,1)',
+                        'pixel-sm': '2px 2px 0px 0px rgba(0,0,0,1)',
+                        'pixel-lg': '6px 6px 0px 0px rgba(0,0,0,1)',
+                        'pixel-glow-green': '0 0 10px #16a34a, 4px 4px 0px 0px rgba(0,0,0,1)',
+                        'pixel-glow-pink': '0 0 10px #dc2626, 4px 4px 0px 0px rgba(0,0,0,1)',
+                    }
+                },
+            },
+        }
+    </script>
+<style type="text/tailwindcss">
+        @layer utilities {
+            .pixel-borders {
+                box-shadow: 
+                    -4px 0 0 0 black,
+                    4px 0 0 0 black,
+                    0 -4px 0 0 black,
+                    0 4px 0 0 black;
+                margin: 4px;
+            }
+            .pixel-corners {
+                 clip-path: polygon(
+                    0px 4px, 4px 4px, 4px 0px,
+                    calc(100% - 4px) 0px, calc(100% - 4px) 4px, 100% 4px,
+                    100% calc(100% - 4px), calc(100% - 4px) calc(100% - 4px), calc(100% - 4px) 100%,
+                    4px 100%, 4px calc(100% - 4px), 0px calc(100% - 4px)
+                );
+            }
+            .scanline-overlay {
+                background-size: 100% 2px, 3px 100%;
+                pointer-events: none;
+            }
+            .text-outline {
+                text-shadow: 2px 2px 0px #000;
+            }
+            .text-outline-white {
+                text-shadow: 2px 2px 0px #fff;
+            }
+            .text-shadow-retro {
+                text-shadow: 3px 3px 0px rgba(0,0,0,0.2), -1px -1px 0 #fff;
+            }
+        }
+    </style>
+</head>
+<body class="font-terminal bg-retro-bg text-slate-800 antialiased overflow-x-hidden relative selection:bg-retro-green selection:text-white">
+<div class="fixed inset-0 z-50 pointer-events-none opacity-40 bg-scanlines scanline-overlay"></div>
+<div class="fixed inset-0 z-0 opacity-40 bg-pixel-pattern"></div>
+<div class="relative z-10 flex flex-col min-h-screen w-full">
+<header class="sticky top-0 z-40 w-full bg-white/95 border-b-4 border-black backdrop-blur-sm shadow-pixel">
+<div class="flex items-center justify-between px-6 py-4 max-w-[1400px] mx-auto w-full">
+<div class="flex items-center gap-4">
+<div class="relative flex items-center justify-center size-10 bg-retro-card border-2 border-black shadow-pixel-sm">
+<span class="material-symbols-outlined text-retro-green">videogame_asset</span>
+</div>
+<h2 class="text-lg md:text-xl font-arcade leading-none text-slate-900 tracking-tighter">
+                        FEATURE<span class="text-retro-green">QUEST</span>
+</h2>
+</div>
+<nav class="hidden md:flex items-center gap-8">
+<a class="text-xl font-terminal uppercase tracking-widest hover:text-retro-blue transition-colors text-slate-600 hover:scale-105 transform duration-100" href="#">[ Start ]</a>
+<a class="text-xl font-terminal uppercase tracking-widest hover:text-retro-blue transition-colors text-slate-600 hover:scale-105 transform duration-100" href="#how-it-works">[ Mission ]</a>
+<a class="text-xl font-terminal uppercase tracking-widest hover:text-retro-blue transition-colors text-slate-600 hover:scale-105 transform duration-100" href="#quests">[ Auctions ]</a>
+<a class="text-xl font-terminal uppercase tracking-widest hover:text-retro-blue transition-colors text-slate-600 hover:scale-105 transform duration-100" href="#leaderboard">[ Scores ]</a>
+</nav>
+<div class="flex items-center gap-4">
+<button class="hidden sm:flex items-center justify-center h-10 px-4 bg-retro-blue hover:bg-blue-500 text-white text-xs md:text-xs font-arcade uppercase transition-all shadow-pixel hover:translate-y-1 hover:shadow-none border-2 border-black">
+                    Insert Coin
+                </button>
+<button class="md:hidden text-black border-2 border-black p-1 bg-retro-card shadow-pixel-sm">
+<span class="material-symbols-outlined">menu</span>
+</button>
+</div>
+</div>
+</header>
+<main class="flex-1 flex flex-col items-center w-full">
+<section class="w-full px-4 py-12 md:py-24 lg:py-32 max-w-[1400px] relative border-b-4 border-black border-dashed">
+<div class="@container">
+<div class="flex flex-col gap-12 lg:flex-row lg:items-center">
+<div class="flex flex-col gap-6 flex-1 lg:max-w-[650px]">
+<div class="inline-flex items-center gap-3 px-4 py-2 bg-black border-2 border-retro-green shadow-pixel-sm self-start">
+<div class="size-3 bg-retro-green animate-pulse"></div>
+<span class="text-sm font-arcade text-retro-green uppercase">System Ready...</span>
+</div>
+<h1 class="text-4xl md:text-5xl lg:text-6xl font-arcade leading-tight uppercase text-slate-900 drop-shadow-[2px_2px_0_rgba(200,200,200,1)]">
+                            Shape the <span class="text-retro-green text-outline">Future</span><br/>
+<span class="text-retro-pink text-outline">Play to Win</span>
+</h1>
+<p class="text-2xl text-slate-600 max-w-[540px] leading-relaxed font-terminal border-l-4 border-retro-blue pl-6 bg-white/60 py-2">
+                            &gt; Initialize journey.<br/>
+                            &gt; Earn XP via daily quests.<br/>
+                            &gt; Bid on the roadmap.
+                        </p>
+<div class="flex flex-col sm:flex-row gap-6 mt-6">
+<button class="h-16 px-8 bg-retro-green hover:bg-green-500 text-white text-sm md:text-base font-arcade uppercase transition-all shadow-pixel-lg hover:shadow-pixel hover:translate-x-[2px] hover:translate-y-[2px] flex items-center justify-center gap-3 group border-2 border-black">
+<span class="material-symbols-outlined text-xl">smart_toy</span>
+                                Start Quest
+                            </button>
+<button class="h-16 px-8 bg-retro-card hover:bg-slate-100 text-slate-900 text-sm md:text-base font-arcade uppercase transition-all shadow-pixel-lg hover:shadow-pixel hover:translate-x-[2px] hover:translate-y-[2px] flex items-center justify-center border-2 border-black">
+                                Roadmap
+                            </button>
+</div>
+<div class="flex items-center gap-6 mt-10 p-4 bg-white/80 border-2 border-dashed border-slate-300 rounded-none w-fit shadow-pixel-sm">
+<div class="flex -space-x-4">
+<div class="w-12 h-12 bg-retro-card border-2 border-black overflow-hidden relative shadow-pixel-sm">
+<img class="w-full h-full object-cover pixelated" data-alt="8-bit avatar 1" src="https://lh3.googleusercontent.com/aida-public/AB6AXuBtY8ueyYRug7UY_0mUOg7APjqP2UPBCo7H1Vks58GyCT_rKFRFY1_RWCTNfKesOmGB4fT8tUgmdlx245a2io1l3F7q6pRLTuaklOWPbE1jmg_DXttGaJpXXme3tRLRGrCUOLXPH2FUBvggjo7zCoux0Xm8QRgUzylljxts5-D_sWPo-u3qLEJqNggkoDqxxcYFB1vTKx52RIQFcybDldjZe-BVE1LtTI3veknLSEkG-YhlaBdXVtKDGHSNreZF5kpri1eqLhwIzaFL" style="image-rendering: pixelated;"/>
+</div>
+<div class="w-12 h-12 bg-retro-card border-2 border-black overflow-hidden relative z-10 shadow-pixel-sm">
+<img class="w-full h-full object-cover pixelated" data-alt="8-bit avatar 2" src="https://lh3.googleusercontent.com/aida-public/AB6AXuCNOEkQF1Kl-_ztj5K_U7lGPNNCsbcs5ZAHBeHPWRv5v1tcXfsXqngA6rTZIBhCud0TCZtEUF-xZo_clPjFSfBXIFCk-o5OM86EQDSgkW0t4oeRwqy6pMwj7tLso8gO5VeuIzJR9V88ao1rWrIAcjzdSNRujEJ_d38BrzD3KKAtH4MJL5Zpf6VROAhBMb7WvZhbDnfKOhYDP1yuUT9zAptGDFQL3R71f-tX3yfue3k--jRn9Wz3KzB9QKvRASBn4GxcteLmimnd6jnX" style="image-rendering: pixelated;"/>
+</div>
+<div class="w-12 h-12 bg-retro-card border-2 border-black overflow-hidden relative z-20 shadow-pixel-sm">
+<img class="w-full h-full object-cover pixelated" data-alt="8-bit avatar 3" src="https://lh3.googleusercontent.com/aida-public/AB6AXuAMTszWG61Etx_xvNeJS_mBugkMsOLzdW6T9jutv-MYR3uN9dR3A70mWq7XvV07GcZJzGZ5gItV2-qRTfKxZgvROEZMGFPRcETSWi51vZykhw4k93_SbbutKqP28k7cifIbfD_CQKj0_pniAWm5aQVg67m9qjUxfuwNXGKFErneYCDUQu3ZS7GusghxU39vCpiqkNwJpZ4zOpZL4zn-gwq-wAO1EXi610Q_QRDXODXfqF74ZXCZxWK6NBpCT5LE-D087Fyjp13n8lY6" style="image-rendering: pixelated;"/>
+</div>
+</div>
+<div class="flex flex-col font-terminal">
+<span class="text-retro-yellow text-2xl leading-none font-bold">12,405</span>
+<span class="text-slate-600 text-lg uppercase">Players Online</span>
+</div>
+</div>
+</div>
+<div class="flex-1 w-full flex justify-center lg:justify-end relative group px-4">
+<div class="relative w-full aspect-video lg:aspect-square max-w-[600px] bg-[#e5e5e5] p-4 rounded-xl shadow-pixel-lg border-4 border-slate-700">
+<div class="absolute top-2 left-1/2 -translate-x-1/2 w-20 h-1 bg-slate-400"></div>
+<div class="absolute bottom-2 right-4 flex gap-2">
+<div class="size-2 rounded-full bg-red-500 animate-pulse"></div>
+<div class="size-2 rounded-full bg-slate-400"></div>
+</div>
+<div class="relative w-full h-full overflow-hidden bg-black border-4 border-black rounded-lg shadow-[inset_0_0_20px_rgba(0,0,0,0.8)]">
+<div class="absolute inset-0 bg-cover bg-center transition-transform duration-1000 group-hover:scale-105 opacity-80" data-alt="Pixel art futuristic scene" style='background-image: url("https://lh3.googleusercontent.com/aida-public/AB6AXuDiB3JzH9qiCvSq_QglGjYATZjFbQAic6xkZN50fr5w8ypDKlMLhjAjD6Pu5nDBnph1oEwWmVdM4yp9_cqirvFMvW6Rsi3C1-w9a5A_B6F1MNww1tXywh-bPFXoRFnZciclmRs66g9yx-_hprVhjfwSZjXlBRDKk1AOFftzFS3acEA7dLfC0c-E_Q1PToQLYYd701WlRKwIBqLvqycgLzmFd0QpemPoSv8ky_vnC9tKA6Vq8uIGSQBjSIeDTMjtTzjz3Sk59IPX92oE"); image-rendering: pixelated;'></div>
+<div class="absolute inset-0 bg-[linear-gradient(rgba(18,16,16,0)_50%,rgba(0,0,0,0.25)_50%),linear-gradient(90deg,rgba(255,0,0,0.06),rgba(0,255,0,0.02),rgba(0,0,255,0.06))] bg-[length:100%_4px,6px_100%] pointer-events-none z-20"></div>
+<div class="absolute bottom-4 left-4 right-4 z-30 bg-white/95 p-4 border-2 border-black shadow-pixel-sm">
+<div class="flex items-center justify-between mb-2 font-arcade text-[10px] md:text-xs">
+<span class="text-retro-pink uppercase blink">!!! Live Auction !!!</span>
+<span class="text-retro-green">TIME: 02:14</span>
+</div>
+<div class="text-black font-arcade text-sm md:text-base uppercase mb-4">Dark Mode V2.0</div>
+<div class="flex items-center gap-2 mb-2">
+<span class="text-xs font-terminal uppercase w-16 text-slate-500">Loading</span>
+<div class="flex-1 h-4 bg-slate-200 border-2 border-black p-[2px]">
+<div class="h-full bg-retro-green w-[75%] relative"></div>
+</div>
+<span class="text-lg font-terminal text-retro-green">75%</span>
+</div>
+<div class="flex justify-between pt-2 border-t-2 border-dashed border-slate-300 text-lg font-terminal text-slate-600">
+<span>XP: 5,400</span>
+<span>TARGET: 7,000</span>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+</section>
+<section class="w-full bg-retro-card border-b-4 border-black relative overflow-hidden" id="how-it-works">
+<div class="absolute top-0 left-0 w-full h-2 bg-pattern-checkers opacity-20"></div>
+<div class="px-4 py-24 max-w-[1400px] mx-auto w-full relative z-10">
+<div class="flex flex-col gap-4 mb-16 text-center">
+<h2 class="text-3xl md:text-4xl font-arcade uppercase text-slate-900 text-shadow-retro">
+                        Mission <span class="text-retro-yellow text-outline">Briefing</span>
+</h2>
+<p class="text-slate-600 text-xl max-w-[600px] mx-auto font-terminal uppercase">
+                        &gt; Execute protocol to upgrade system.
+                    </p>
+</div>
+<div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+<div class="group relative bg-retro-bg border-4 border-black p-6 shadow-pixel hover:-translate-y-2 transition-transform duration-200">
+<div class="absolute -top-6 left-1/2 -translate-x-1/2 bg-black text-white font-arcade text-xs px-3 py-1 border-2 border-white">LVL 01</div>
+<div class="flex flex-col items-center text-center gap-6 h-full">
+<div class="size-20 bg-retro-blue border-4 border-black flex items-center justify-center text-white shadow-pixel-sm group-hover:scale-110 transition-transform">
+<span class="material-symbols-outlined text-4xl">sports_esports</span>
+</div>
+<div>
+<h3 class="text-xl font-arcade text-slate-900 uppercase mb-3">Engage</h3>
+<p class="text-slate-600 text-lg font-terminal leading-snug">
+                                    Login to terminal. Complete daily objectives and mini-games to unlock resources.
+                                </p>
+</div>
+</div>
+</div>
+<div class="group relative bg-retro-bg border-4 border-black p-6 shadow-pixel hover:-translate-y-2 transition-transform duration-200">
+<div class="absolute -top-6 left-1/2 -translate-x-1/2 bg-black text-white font-arcade text-xs px-3 py-1 border-2 border-white">LVL 02</div>
+<div class="flex flex-col items-center text-center gap-6 h-full">
+<div class="size-20 bg-retro-green border-4 border-black flex items-center justify-center text-white shadow-pixel-sm group-hover:scale-110 transition-transform">
+<span class="material-symbols-outlined text-4xl">military_tech</span>
+</div>
+<div>
+<h3 class="text-xl font-arcade text-slate-900 uppercase mb-3">Accumulate</h3>
+<p class="text-slate-600 text-lg font-terminal leading-snug">
+                                    Collect XP data. Rise through the ranks on the high score leaderboard.
+                                </p>
+</div>
+</div>
+</div>
+<div class="group relative bg-retro-bg border-4 border-black p-6 shadow-pixel hover:-translate-y-2 transition-transform duration-200">
+<div class="absolute -top-6 left-1/2 -translate-x-1/2 bg-black text-white font-arcade text-xs px-3 py-1 border-2 border-white">LVL 03</div>
+<div class="flex flex-col items-center text-center gap-6 h-full">
+<div class="size-20 bg-retro-pink border-4 border-black flex items-center justify-center text-white shadow-pixel-sm group-hover:scale-110 transition-transform">
+<span class="material-symbols-outlined text-4xl">gavel</span>
+</div>
+<div>
+<h3 class="text-xl font-arcade text-slate-900 uppercase mb-3">Deploy</h3>
+<p class="text-slate-600 text-lg font-terminal leading-snug">
+                                    Use XP to vote. Highest bid feature gets pushed to production build.
+                                </p>
+</div>
+</div>
+</div>
+</div>
+</div>
+</section>
+<section class="w-full px-4 py-24 max-w-[1400px] mx-auto" id="quests">
+<div class="flex items-end justify-between mb-12 border-b-4 border-black pb-4 border-dashed">
+<div>
+<span class="text-retro-green text-lg font-terminal uppercase mb-2 block blink">&gt; Live Marketplace</span>
+<h2 class="text-3xl md:text-4xl font-arcade uppercase text-slate-900">Active <span class="text-retro-blue text-outline-white">Auctions</span></h2>
+</div>
+<a class="group text-slate-900 hover:text-retro-blue font-arcade text-xs md:text-sm uppercase flex items-center gap-2 transition-colors" href="#">
+                    View All <span class="material-symbols-outlined group-hover:translate-x-1 transition-transform">arrow_forward</span>
+</a>
+</div>
+<div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+<div class="flex flex-col bg-retro-card border-4 border-black shadow-pixel group hover:translate-y-[-4px] transition-transform duration-200">
+<div class="relative h-48 w-full overflow-hidden border-b-4 border-black bg-slate-200">
+<div class="absolute inset-0 bg-cover bg-center opacity-90 group-hover:opacity-100 transition-opacity" data-alt="Pixel art interface" style='background-image: url("https://lh3.googleusercontent.com/aida-public/AB6AXuCdBle9FvcO722FBJjuZ7hs_6BnEs91UrLVp2zgB0Djdh0ret605LKz5QzUeMd6Uj8l3_rM-7P67xT-8MofMSw0K37n16twMfU3SAUgrw7HiOZXgY02C1UG-ooQALxte31cUzkieYvUutjBk36Es-CvvQGzBLA3DJD7fNzQ5lvfI6sGctMV9UFLGqr1kDjMzsQb7toC2mgdRmUznfT-FiXIa_Gsbit6LJuRExJkTf5ZZx90wTu8_bLbcEjwy4DHqJ7rFCqvSCOp9NRS"); image-rendering: pixelated;'></div>
+<div class="absolute top-2 right-2 bg-red-600 text-white text-[10px] font-arcade px-2 py-1 border-2 border-white shadow-sm">
+<span class="animate-pulse mr-1">●</span> 2H LEFT
+                        </div>
+</div>
+<div class="p-6 flex flex-col flex-1 relative">
+<h3 class="text-lg font-arcade text-slate-900 uppercase mb-2 line-clamp-1">Dark Mode V2</h3>
+<p class="text-slate-600 text-lg font-terminal mb-6 leading-tight">Deeper contrast and custom accent colors.</p>
+<div class="mt-auto">
+<div class="flex justify-between items-end mb-2 font-terminal">
+<span class="text-retro-blue uppercase font-bold">Current Bid</span>
+<span class="text-2xl text-slate-900">5,400 XP</span>
+</div>
+<div class="w-full bg-slate-200 h-4 mb-5 border-2 border-black p-[2px]">
+<div class="bg-retro-blue h-full w-[75%]"></div>
+</div>
+<button class="w-full h-12 bg-white hover:bg-retro-blue hover:text-white text-slate-900 text-xs font-arcade uppercase border-2 border-black hover:border-black shadow-none hover:shadow-pixel transition-all">
+                                Place Bid
+                            </button>
+</div>
+</div>
+</div>
+<div class="flex flex-col bg-retro-card border-4 border-black shadow-pixel group hover:translate-y-[-4px] transition-transform duration-200">
+<div class="relative h-48 w-full overflow-hidden border-b-4 border-black bg-slate-200">
+<div class="absolute inset-0 bg-cover bg-center opacity-90 group-hover:opacity-100 transition-opacity" data-alt="Pixel art patterns" style='background-image: url("https://lh3.googleusercontent.com/aida-public/AB6AXuDsYcEF4FPj-5lsNp9894IG-O99OMOYjvzjZZ7QnNmer6OOjKLMaO7nOplubHKLtkNnO0pv1d7C-_NK6ZzivIgE159YChzxkDv3_roFtmR22bVFvVFEMa4UIRtudnE1XogT0ze5zw2mNgAvetv2oASfSZwr9zUzTrEkUc-CJWPzn73p0I_5E-9oiETOLeJutrTMBdYNKZOgHkNfBg9Auzt-uBxyYODpN83Tf3PQT4pt5Cby3gDNUmWcLCXqMsVuWqz3xU_mOS2u6O8Z"); image-rendering: pixelated;'></div>
+<div class="absolute top-2 right-2 bg-retro-yellow text-white text-outline text-[10px] font-arcade px-2 py-1 border-2 border-black shadow-sm">
+                            12H LEFT
+                        </div>
+</div>
+<div class="p-6 flex flex-col flex-1 relative">
+<h3 class="text-lg font-arcade text-slate-900 uppercase mb-2 line-clamp-1">Profile Themes</h3>
+<p class="text-slate-600 text-lg font-terminal mb-6 leading-tight">Unlock animated backgrounds and holofoil borders.</p>
+<div class="mt-auto">
+<div class="flex justify-between items-end mb-2 font-terminal">
+<span class="text-retro-yellow uppercase font-bold">Current Bid</span>
+<span class="text-2xl text-slate-900">3,200 XP</span>
+</div>
+<div class="w-full bg-slate-200 h-4 mb-5 border-2 border-black p-[2px]">
+<div class="bg-retro-yellow h-full w-[45%]"></div>
+</div>
+<button class="w-full h-12 bg-white hover:bg-retro-yellow hover:text-white text-slate-900 text-xs font-arcade uppercase border-2 border-black hover:border-black shadow-none hover:shadow-pixel transition-all">
+                                Place Bid
+                            </button>
+</div>
+</div>
+</div>
+<div class="flex flex-col bg-retro-card border-4 border-black shadow-pixel group hover:translate-y-[-4px] transition-transform duration-200">
+<div class="relative h-48 w-full overflow-hidden border-b-4 border-black bg-slate-200">
+<div class="absolute inset-0 bg-cover bg-center opacity-90 group-hover:opacity-100 transition-opacity" data-alt="Pixel art dashboard" style='background-image: url("https://lh3.googleusercontent.com/aida-public/AB6AXuBhaG5fxeIu-60mkpfN0UFB-ALIy3YA9xtLoWqIfgsFNaFXW6_En5VB6A8xt25nx4yTRuDeK9kcTVoEC3uNhkVph7lVx3uac0PFi_QH-kEm4cPdX187z6CR5-NVKAo-GCbw0YYUUa3Z_QT08qym4BEIWuUHGpV9HtPAeEO-AMiRnz6e9OIEbXtZ8KF_DsoEfxyPDLpIGjwv7NfAlDwfiu-ht8x2_PHbAa1Ks2wvbKynPaR9pQOxdBJBLOe2tHNez1t24NgQ5Ge_ZCsN"); image-rendering: pixelated;'></div>
+<div class="absolute top-2 right-2 bg-retro-green text-white text-[10px] font-arcade px-2 py-1 border-2 border-black shadow-sm">
+                            1D LEFT
+                        </div>
+</div>
+<div class="p-6 flex flex-col flex-1 relative">
+<h3 class="text-lg font-arcade text-slate-900 uppercase mb-2 line-clamp-1">API Access Beta</h3>
+<p class="text-slate-600 text-lg font-terminal mb-6 leading-tight">Early access key for our developer API.</p>
+<div class="mt-auto">
+<div class="flex justify-between items-end mb-2 font-terminal">
+<span class="text-retro-green uppercase font-bold">Current Bid</span>
+<span class="text-2xl text-slate-900">8,900 XP</span>
+</div>
+<div class="w-full bg-slate-200 h-4 mb-5 border-2 border-black p-[2px]">
+<div class="bg-retro-green h-full w-[90%]"></div>
+</div>
+<button class="w-full h-12 bg-white hover:bg-retro-green hover:text-white text-slate-900 text-xs font-arcade uppercase border-2 border-black hover:border-black shadow-none hover:shadow-pixel transition-all">
+                                Place Bid
+                            </button>
+</div>
+</div>
+</div>
+</div>
+</section>
+<section class="w-full bg-retro-bg border-t-4 border-black relative overflow-hidden py-24" id="leaderboard">
+<div class="absolute inset-0 bg-[radial-gradient(#ddd_1px,transparent_1px)] [background-size:16px_16px] opacity-40"></div>
+<div class="px-4 max-w-[900px] mx-auto w-full relative z-10">
+<div class="text-center mb-16">
+<div class="inline-block p-4 border-4 border-retro-yellow bg-white mb-4 shadow-pixel">
+<span class="material-symbols-outlined text-5xl text-retro-yellow">emoji_events</span>
+</div>
+<h2 class="text-3xl md:text-4xl font-arcade uppercase text-slate-900 mb-3 text-shadow-retro">Top <span class="text-retro-yellow text-outline">Players</span></h2>
+<p class="text-slate-500 font-terminal text-xl uppercase tracking-wider">Compete for high scores.</p>
+</div>
+<div class="flex flex-col gap-6">
+<div class="relative group transform hover:scale-[1.02] transition-transform">
+<div class="relative flex items-center p-4 bg-retro-card border-4 border-retro-yellow shadow-pixel-glow-green">
+<div class="flex items-center justify-center size-14 font-arcade text-retro-yellow text-2xl mr-6 bg-black border-2 border-retro-yellow shadow-pixel-sm">1ST</div>
+<div class="relative mr-6">
+<div class="size-16 bg-white p-1 border-2 border-black">
+<img class="w-full h-full object-cover" data-alt="Avatar top player" src="https://lh3.googleusercontent.com/aida-public/AB6AXuCnurQaILF89kFA46woIx6YHYUZStLEcf4bDnwd4QsCfrn1ervgvjn7q67CBCfMqixJ6kNcH15O6htl-0QXFD-7lej-qpnFdTqGH94BoIC-npelv221DfFsuvJUDevVstq9_WM7ORxkBl5H7cB8fvlpf7tz05eExSefK2sp8gYnzYWD39JUVfb6v8tiIeNRegZ0f_Tzv71HMxdaAyElA6fiVUtKceUBzD09yvJcJ3IRLFFMY-7UxdWz6cqU9FW95eToC4H51GuS9wro" style="image-rendering: pixelated;"/>
+</div>
+</div>
+<div class="flex flex-col flex-1">
+<span class="font-arcade text-slate-900 text-sm md:text-base uppercase tracking-wide">NeonStriker</span>
+<span class="text-lg text-retro-yellow font-terminal font-bold">Lvl 42 Paladin</span>
+</div>
+<div class="text-right">
+<div class="font-arcade text-slate-900 text-sm md:text-xl">12,450 XP</div>
+</div>
+</div>
+</div>
+<div class="relative group transform hover:scale-[1.01] transition-transform">
+<div class="relative flex items-center p-4 bg-retro-card border-4 border-slate-300 shadow-pixel">
+<div class="flex items-center justify-center size-12 font-arcade text-slate-400 text-xl mr-6 bg-slate-100 border-2 border-slate-300 shadow-pixel-sm">2ND</div>
+<div class="relative mr-6">
+<div class="size-14 bg-white p-1 border-2 border-slate-200">
+<img class="w-full h-full object-cover" data-alt="Avatar 2nd player" src="https://lh3.googleusercontent.com/aida-public/AB6AXuBuKHxgJG7WKFEr1lwVqU31cOQCfNangLHqBR-TKtPgQ0VWtpj6QCues2kJEQlRP3yChsrFgCIAmVQgKF-VDj0Y7i6U0wMWZL4mkjfOw2Oae2mb0fTaBC_VLABkQjVT-iRPiGEMoSjY-BNXRY6_huj5n1_m81yKnYO1rWeCli94DO6yMfpBp42i_4r2NIhjmnj75nR7R-cFdTUg10s5egx7cve7qUcOE7tcGhih7cByk8rSHORaUSkCvMHKVS1iyi0GQcna8y8rQzhc" style="image-rendering: pixelated;"/>
+</div>
+</div>
+<div class="flex flex-col flex-1">
+<span class="font-arcade text-slate-700 text-xs md:text-sm uppercase tracking-wide">PixelQueen</span>
+<span class="text-lg text-slate-500 font-terminal">Lvl 38 Mage</span>
+</div>
+<div class="text-right">
+<div class="font-arcade text-slate-700 text-xs md:text-lg">11,200 XP</div>
+</div>
+</div>
+</div>
+<div class="relative group transform hover:scale-[1.01] transition-transform">
+<div class="relative flex items-center p-4 bg-retro-card border-4 border-orange-200 shadow-pixel">
+<div class="flex items-center justify-center size-12 font-arcade text-orange-600 text-xl mr-6 bg-orange-50 border-2 border-orange-200 shadow-pixel-sm">3RD</div>
+<div class="relative mr-6">
+<div class="size-14 bg-white p-1 border-2 border-orange-100">
+<img class="w-full h-full object-cover" data-alt="Avatar 3rd player" src="https://lh3.googleusercontent.com/aida-public/AB6AXuAIvaEb69zoZ6IQdYXv-faAP8sbjuvpGimtCRoBohueCfMpXe_9wN0JB0Y4laAfxfoTBDfn5gCJPzGI87J8w-mOkOkTaQwOjf4BjU8IRguHUoXdSZDgH8RBRYKP8J8_RwYWpfRnsQ2RpUmjiICGB_QA60FJkfMT2HpI4OaZBSTMW9xaYO0t4qoMICljw1UY8_WwVVEtaTEYe3gv7mpGTeczq25MIoYBUp5JvGb5NVgWkNxCKc9TsGIFTtbWuZqUYRitY0B10-7yjT1M" style="image-rendering: pixelated;"/>
+</div>
+</div>
+<div class="flex flex-col flex-1">
+<span class="font-arcade text-slate-700 text-xs md:text-sm uppercase tracking-wide">CodeWarrior</span>
+<span class="text-lg text-slate-500 font-terminal">Lvl 35 Rogue</span>
+</div>
+<div class="text-right">
+<div class="font-arcade text-slate-700 text-xs md:text-lg">10,800 XP</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+</section>
+<section class="w-full py-24 px-4 relative bg-slate-100">
+<div class="max-w-5xl mx-auto relative group">
+<div class="relative bg-white border-4 border-black rounded-none p-8 md:p-16 text-center overflow-hidden shadow-pixel-lg">
+<div class="absolute inset-0 opacity-5 bg-[url('https://www.transparenttextures.com/patterns/pixel-weave.png')]"></div>
+<div class="absolute top-4 right-4 animate-bounce">
+<span class="material-symbols-outlined text-6xl text-slate-200">rocket_launch</span>
+</div>
+<div class="relative z-10 flex flex-col items-center gap-8">
+<h2 class="text-3xl md:text-5xl font-arcade text-slate-900 uppercase leading-snug">
+                            Ready to <span class="text-retro-green text-outline-white">Level Up?</span>
+</h2>
+<p class="text-slate-600 text-xl max-w-2xl font-terminal">
+                            Join the ranks. Influence the build. The future is 8-bit.
+                        </p>
+<button class="h-16 px-8 bg-black text-white text-sm md:text-lg font-arcade uppercase hover:bg-retro-pink hover:text-white transition-all shadow-pixel-lg hover:shadow-pixel hover:translate-x-[2px] hover:translate-y-[2px] border-4 border-black">
+                            Create Account
+                        </button>
+</div>
+</div>
+</div>
+</section>
+</main>
+<footer class="w-full border-t-4 border-black bg-retro-bg py-16 px-6 relative z-10 font-terminal">
+<div class="max-w-[1400px] mx-auto grid grid-cols-1 md:grid-cols-4 gap-12">
+<div class="col-span-1 md:col-span-1">
+<div class="flex items-center gap-2 mb-6">
+<div class="flex items-center justify-center size-8 bg-white border-2 border-black text-black shadow-pixel-sm">
+<span class="material-symbols-outlined text-sm">videogame_asset</span>
+</div>
+<h3 class="text-lg font-arcade text-slate-900 uppercase tracking-wider">Feature Quest</h3>
+</div>
+<p class="text-slate-600 text-lg leading-relaxed uppercase">
+                    // SYSTEM STATUS: ONLINE<br/>
+                    // VERSION: 3.1.0<br/>
+                    // SERVER: 8-BIT-World
+                </p>
+</div>
+<div>
+<h4 class="text-slate-900 font-arcade text-sm uppercase mb-6 border-l-4 border-retro-green pl-3">Database</h4>
+<ul class="flex flex-col gap-2 text-lg text-slate-500 uppercase">
+<li><a class="hover:text-retro-green transition-colors hover:translate-x-1 block" href="#">&gt; Games_Library</a></li>
+<li><a class="hover:text-retro-green transition-colors hover:translate-x-1 block" href="#">&gt; Auctions_Live</a></li>
+<li><a class="hover:text-retro-green transition-colors hover:translate-x-1 block" href="#">&gt; Global_Rankings</a></li>
+<li><a class="hover:text-retro-green transition-colors hover:translate-x-1 block" href="#">&gt; Roadmap_V2</a></li>
+</ul>
+</div>
+<div>
+<h4 class="text-slate-900 font-arcade text-sm uppercase mb-6 border-l-4 border-retro-pink pl-3">Protocol</h4>
+<ul class="flex flex-col gap-2 text-lg text-slate-500 uppercase">
+<li><a class="hover:text-retro-pink transition-colors hover:translate-x-1 block" href="#">&gt; Help_Module</a></li>
+<li><a class="hover:text-retro-pink transition-colors hover:translate-x-1 block" href="#">&gt; TOS_Agreement</a></li>
+<li><a class="hover:text-retro-pink transition-colors hover:translate-x-1 block" href="#">&gt; Privacy_Core</a></li>
+<li><a class="hover:text-retro-pink transition-colors hover:translate-x-1 block" href="#">&gt; Contact_Admin</a></li>
+</ul>
+</div>
+<div>
+<h4 class="text-slate-900 font-arcade text-sm uppercase mb-6 border-l-4 border-retro-blue pl-3">Subscribe</h4>
+<div class="flex flex-col gap-2">
+<input class="bg-white border-2 border-black text-slate-900 text-lg px-4 py-3 w-full focus:outline-none focus:border-retro-blue placeholder:text-slate-400 font-terminal shadow-pixel-sm" placeholder="ENTER_EMAIL..." type="email"/>
+<button class="bg-retro-blue hover:bg-blue-500 text-white px-4 py-2 font-arcade text-xs border-2 border-black shadow-pixel-sm hover:translate-y-[1px] hover:shadow-none transition-all w-full">
+                        Submit
+                    </button>
+</div>
+</div>
+</div>
+<div class="max-w-[1400px] mx-auto mt-16 pt-8 border-t-2 border-dashed border-slate-300 flex flex-col md:flex-row justify-between items-center gap-4 text-slate-500 text-lg uppercase">
+<div>© 2023 FEATURE QUEST. ALL RIGHTS RESERVED.</div>
+<div class="flex gap-6">
+<a class="hover:text-retro-blue transition-colors" href="#">TWITTER</a>
+<a class="hover:text-retro-blue transition-colors" href="#">DISCORD</a>
+<a class="hover:text-retro-blue transition-colors" href="#">GITHUB</a>
+</div>
+</div>
+</footer>
+</div>
+</body></html>

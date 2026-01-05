@@ -42,11 +42,11 @@ const LeaderBoardPage = () => {
   const getRankIcon = (rank: number) => {
     switch (rank) {
       case 1:
-        return <Trophy className="h-5 w-5 text-yellow-500" />;
+        return <Trophy className="h-5 w-5 text-chart-1" />;
       case 2:
-        return <Medal className="h-5 w-5 text-gray-400" />;
+        return <Medal className="h-5 w-5 text-chart-2" />;
       case 3:
-        return <Award className="h-5 w-5 text-amber-600" />;
+        return <Award className="h-5 w-5 text-chart-3" />;
       default:
         return <span className="font-bold text-lg">{rank}</span>;
     }
@@ -97,7 +97,7 @@ const LeaderBoardPage = () => {
             </CardTitle>
           </CardHeader>
           <CardContent>
-            <div className="text-center text-red-500">
+            <div className="text-center text-destructive">
               Failed to load leaderboard. Please try again later.
             </div>
           </CardContent>

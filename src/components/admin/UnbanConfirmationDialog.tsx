@@ -43,7 +43,7 @@ export function UnbanConfirmationDialog({
           <AlertDialogAction
             onClick={() => onConfirmUnban(user)}
             disabled={isUnbanning}
-            className="bg-green-600 text-white hover:bg-green-700"
+            className="bg-chart-4 text-white hover:bg-chart-4/90"
           >
             {isUnbanning ? "Unbanning..." : "Unban User"}
           </AlertDialogAction>

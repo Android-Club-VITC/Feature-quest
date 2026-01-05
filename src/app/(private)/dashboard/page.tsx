@@ -44,14 +44,14 @@ export default async function DashboardPage() {
             <CardContent>
               <ul className="list-disc list-inside">
                 <li>
-                  <a href="/profile" className="text-blue-600 hover:underline">
+                  <a href="/profile" className="text-primary hover:underline">
                     View Profile
                   </a>
                 </li>
                 <li>
                   <a
                     href="/auth/signout"
-                    className="text-blue-600 hover:underline"
+                    className="text-primary hover:underline"
                   >
                     Sign Out
                   </a>

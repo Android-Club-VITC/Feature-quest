@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { ObjectId } from "mongodb";
 import { auth } from "@/src/lib/auth";
+import mongoose from "mongoose";
 import clientPromise from "@/src/lib/mongo";
 import { headers } from "next/headers";
 
@@ -70,8 +71,8 @@ export async function GET() {
           })),
           pointsEarned: team.pointsEarned || 0,
           currentPoints: team.currentPoints || 0,
-          solvedQuestions: (team.solvedQuestions || []).map((id: any) =>
-            id.toString()
+          solvedQuestions: (team.solvedQuestions || []).map(
+            (id: mongoose.Types.ObjectId) => id.toString()
           ),
           isVerified: team.isVerified || false,
           joinCode: team.joinCode,
