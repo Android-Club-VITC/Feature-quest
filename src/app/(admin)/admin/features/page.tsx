@@ -30,6 +30,16 @@ import {
   DialogTitle,
   DialogTrigger,
 } from "@/src/components/ui/dialog";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from "@/src/components/ui/alert-dialog";
 import { Input } from "@/src/components/ui/input";
 import { Label } from "@/src/components/ui/label";
 import {
@@ -44,18 +54,33 @@ interface Feature {
   id: string;
   feature: string;
   owningTeam: string | null;
-  pointsRequired: number;
+  initialPrice: number;
+  biddedPrice?: number;
   status: "bidding" | "owned" | "not_released";
   createdAt: string;
   updatedAt: string;
 }
 
+interface Team {
+  id: string;
+  name: string;
+  currentPoints: number;
+}
+
 export default function AdminFeaturesPage() {
   const [isCreateDialogOpen, setIsCreateDialogOpen] = useState(false);
+  const [isAssignDialogOpen, setIsAssignDialogOpen] = useState(false);
+  const [isDeleteDialogOpen, setIsDeleteDialogOpen] = useState(false);
+  const [selectedFeature, setSelectedFeature] = useState<Feature | null>(null);
+  const [featureToDelete, setFeatureToDelete] = useState<Feature | null>(null);
   const [newFeature, setNewFeature] = useState({
     feature: "",
-    pointsRequired: "",
+    initialPrice: "",
     status: "not_released" as "bidding" | "owned" | "not_released",
+  });
+  const [assignData, setAssignData] = useState({
+    teamId: "",
+    bidPoints: "",
   });
 
   const queryClient = useQueryClient();
@@ -66,6 +91,17 @@ export default function AdminFeaturesPage() {
       const response = await fetch("/api/admin/features");
       if (!response.ok) {
         throw new Error("Failed to fetch features");
+      }
+      return response.json();
+    },
+  });
+
+  const { data: teamsData } = useQuery({
+    queryKey: ["admin-teams"],
+    queryFn: async () => {
+      const response = await fetch("/api/admin/teams");
+      if (!response.ok) {
+        throw new Error("Failed to fetch teams");
       }
       return response.json();
     },
@@ -89,7 +125,7 @@ export default function AdminFeaturesPage() {
       setIsCreateDialogOpen(false);
       setNewFeature({
         feature: "",
-        pointsRequired: "",
+        initialPrice: "",
         status: "not_released",
       });
       toast.success("Feature created successfully!");
@@ -99,12 +135,89 @@ export default function AdminFeaturesPage() {
     },
   });
 
+  const deleteFeatureMutation = useMutation({
+    mutationFn: async (id: string) => {
+      const response = await fetch("/api/admin/features", {
+        method: "DELETE",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ id }),
+      });
+      if (!response.ok) {
+        const error = await response.json();
+        throw new Error(error.error);
+      }
+      return response.json();
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["admin-features"] });
+      toast.success("Feature deleted successfully!");
+    },
+    onError: (error: Error) => {
+      toast.error(error.message);
+    },
+  });
+
+  const assignFeatureMutation = useMutation({
+    mutationFn: async (data: {
+      id: string;
+      owningTeam: string;
+      bidPoints: number;
+    }) => {
+      const response = await fetch("/api/admin/features", {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(data),
+      });
+      if (!response.ok) {
+        const error = await response.json();
+        throw new Error(error.error);
+      }
+      return response.json();
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["admin-features"] });
+      queryClient.invalidateQueries({ queryKey: ["admin-teams"] });
+      setIsAssignDialogOpen(false);
+      setSelectedFeature(null);
+      setAssignData({ teamId: "", bidPoints: "" });
+      toast.success("Feature assigned successfully!");
+    },
+    onError: (error: Error) => {
+      toast.error(error.message);
+    },
+  });
+
   const handleCreateFeature = () => {
-    if (!newFeature.feature || !newFeature.pointsRequired) {
+    if (!newFeature.feature || !newFeature.initialPrice) {
       toast.error("Please fill in all required fields");
       return;
     }
     createFeatureMutation.mutate(newFeature);
+  };
+
+  const handleDeleteFeature = (feature: Feature) => {
+    setFeatureToDelete(feature);
+    setIsDeleteDialogOpen(true);
+  };
+
+  const confirmDeleteFeature = () => {
+    if (featureToDelete) {
+      deleteFeatureMutation.mutate(featureToDelete.id);
+      setIsDeleteDialogOpen(false);
+      setFeatureToDelete(null);
+    }
+  };
+
+  const handleAssignFeature = () => {
+    if (!selectedFeature || !assignData.teamId || !assignData.bidPoints) {
+      toast.error("Please fill in all fields");
+      return;
+    }
+    assignFeatureMutation.mutate({
+      id: selectedFeature.id,
+      owningTeam: assignData.teamId,
+      bidPoints: parseInt(assignData.bidPoints),
+    });
   };
 
   const getStatusBadge = (status: string) => {
@@ -163,17 +276,17 @@ export default function AdminFeaturesPage() {
                   />
                 </div>
                 <div className="grid grid-cols-4 items-center gap-4">
-                  <Label htmlFor="pointsRequired" className="text-right">
-                    Points Required *
+                  <Label htmlFor="initialPrice" className="text-right">
+                    Initial Price *
                   </Label>
                   <Input
-                    id="pointsRequired"
+                    id="initialPrice"
                     type="number"
-                    value={newFeature.pointsRequired}
+                    value={newFeature.initialPrice}
                     onChange={(e) =>
                       setNewFeature((prev) => ({
                         ...prev,
-                        pointsRequired: e.target.value,
+                        initialPrice: e.target.value,
                       }))
                     }
                     className="col-span-3"
@@ -216,6 +329,95 @@ export default function AdminFeaturesPage() {
           </Dialog>
         </div>
 
+        <Dialog open={isAssignDialogOpen} onOpenChange={setIsAssignDialogOpen}>
+          <DialogContent className="sm:max-w-[600px]">
+            <DialogHeader>
+              <DialogTitle>Assign Feature to Team</DialogTitle>
+              <DialogDescription>
+                Assign &quot;{selectedFeature?.feature}&quot; to a team and
+                deduct points.
+              </DialogDescription>
+            </DialogHeader>
+            <div className="grid gap-4 py-4">
+              <div className="grid grid-cols-4 items-center gap-4">
+                <Label htmlFor="team" className="text-right">
+                  Team *
+                </Label>
+                <Select
+                  value={assignData.teamId}
+                  onValueChange={(value) =>
+                    setAssignData((prev) => ({ ...prev, teamId: value }))
+                  }
+                >
+                  <SelectTrigger className="col-span-3">
+                    <SelectValue placeholder="Select team" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {teamsData?.teams?.map((team: Team) => (
+                      <SelectItem key={team.id} value={team.id}>
+                        {team.name} - {team.currentPoints} points
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              </div>
+              <div className="grid grid-cols-4 items-center gap-4">
+                <Label htmlFor="bidPoints" className="text-right">
+                  Bid Points *
+                </Label>
+                <Input
+                  id="bidPoints"
+                  type="number"
+                  value={assignData.bidPoints}
+                  onChange={(e) =>
+                    setAssignData((prev) => ({
+                      ...prev,
+                      bidPoints: e.target.value,
+                    }))
+                  }
+                  className="col-span-3"
+                  placeholder="Enter bid points"
+                />
+              </div>
+            </div>
+            <DialogFooter>
+              <Button
+                type="submit"
+                onClick={handleAssignFeature}
+                disabled={assignFeatureMutation.isPending}
+              >
+                {assignFeatureMutation.isPending
+                  ? "Assigning..."
+                  : "Assign Feature"}
+              </Button>
+            </DialogFooter>
+          </DialogContent>
+        </Dialog>
+
+        <AlertDialog
+          open={isDeleteDialogOpen}
+          onOpenChange={setIsDeleteDialogOpen}
+        >
+          <AlertDialogContent>
+            <AlertDialogHeader>
+              <AlertDialogTitle>Are you sure?</AlertDialogTitle>
+              <AlertDialogDescription>
+                This action cannot be undone. This will permanently delete the
+                feature &quot;{featureToDelete?.feature}&quot;.
+              </AlertDialogDescription>
+            </AlertDialogHeader>
+            <AlertDialogFooter>
+              <AlertDialogCancel>Cancel</AlertDialogCancel>
+              <AlertDialogAction
+                onClick={confirmDeleteFeature}
+                className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
+              >
+                Delete
+              </AlertDialogAction>
+            </AlertDialogFooter>
+          </AlertDialogContent>
+        </AlertDialog>
+
         <Card>
           <CardHeader>
             <CardTitle>Features</CardTitle>
@@ -238,10 +440,12 @@ export default function AdminFeaturesPage() {
                 <TableHeader>
                   <TableRow>
                     <TableHead>Feature</TableHead>
-                    <TableHead>Points Required</TableHead>
+                    <TableHead>Initial Price</TableHead>
+                    <TableHead>Bidded Price</TableHead>
                     <TableHead>Status</TableHead>
                     <TableHead>Owning Team</TableHead>
                     <TableHead>Created At</TableHead>
+                    <TableHead>Actions</TableHead>
                   </TableRow>
                 </TableHeader>
                 <TableBody>
@@ -250,13 +454,38 @@ export default function AdminFeaturesPage() {
                       <TableCell className="font-medium">
                         {feature.feature}
                       </TableCell>
-                      <TableCell>{feature.pointsRequired}</TableCell>
+                      <TableCell>{feature.initialPrice}</TableCell>
+                      <TableCell>
+                        {feature.biddedPrice ? feature.biddedPrice : "N/A"}
+                      </TableCell>
                       <TableCell>{getStatusBadge(feature.status)}</TableCell>
                       <TableCell>
                         {feature.owningTeam ? feature.owningTeam : "None"}
                       </TableCell>
                       <TableCell>
                         {new Date(feature.createdAt).toLocaleDateString()}
+                      </TableCell>
+                      <TableCell>
+                        <div className="flex gap-2">
+                          <Button
+                            size="sm"
+                            variant="outline"
+                            onClick={() => {
+                              setSelectedFeature(feature);
+                              setIsAssignDialogOpen(true);
+                            }}
+                            disabled={feature.status === "owned"}
+                          >
+                            Assign
+                          </Button>
+                          <Button
+                            size="sm"
+                            variant="destructive"
+                            onClick={() => handleDeleteFeature(feature)}
+                          >
+                            Delete
+                          </Button>
+                        </div>
                       </TableCell>
                     </TableRow>
                   ))}

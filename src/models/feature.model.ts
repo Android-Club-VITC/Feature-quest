@@ -3,7 +3,8 @@ import mongoose, { Schema, Document } from "mongoose";
 export interface Feature extends Document {
   feature: string;
   owningTeam?: mongoose.Types.ObjectId; // Reference to Team
-  pointsRequired: number;
+  initialPrice: number;
+  biddedPrice?: number; // The price that was actually bid for the feature
   status: "bidding" | "owned" | "not_released";
   createdAt: Date;
   updatedAt: Date;
@@ -12,7 +13,8 @@ export interface Feature extends Document {
 const FeatureSchema: Schema = new Schema({
   feature: { type: String, required: true },
   owningTeam: { type: Schema.Types.ObjectId, ref: "Team" },
-  pointsRequired: { type: Number, required: true },
+  initialPrice: { type: Number, required: true },
+  biddedPrice: { type: Number }, // The price that was actually bid for the feature
   status: {
     type: String,
     enum: ["bidding", "owned", "not_released"],
