@@ -7,10 +7,9 @@ import { randomBytes } from "crypto";
 export async function POST(request: NextRequest) {
   try {
     const session = await getSession();
-    if (!session?.user?.id) {
-      return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+    if (!session) {
+      throw new Error("Session should exist");
     }
-
     const { name } = await request.json();
 
     if (!name || typeof name !== "string" || name.trim().length === 0) {

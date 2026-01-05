@@ -1,31 +1,9 @@
 import { NextResponse } from "next/server";
-import { auth } from "@/src/lib/auth";
-import { headers } from "next/headers";
 import clientPromise from "@/src/lib/mongo";
 import { ObjectId } from "mongodb";
 
 export async function GET() {
   try {
-    const session = await auth.api.getSession({
-      headers: await headers(),
-    });
-    if (!session) {
-      return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
-    }
-
-    const { error, success } = await auth.api.userHasPermission({
-      body: {
-        userId: session.user.id,
-        permissions: {
-          user: ["create"],
-        },
-      },
-      headers: await headers(),
-    });
-    if (error || !success) {
-      return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
-    }
-
     const client = await clientPromise;
     const db = client.db();
     const featuresCollection = db.collection("features");
@@ -67,26 +45,6 @@ export async function GET() {
 
 export async function POST(request: Request) {
   try {
-    const session = await auth.api.getSession({
-      headers: await headers(),
-    });
-    if (!session) {
-      return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
-    }
-
-    const { error, success } = await auth.api.userHasPermission({
-      body: {
-        userId: session.user.id,
-        permissions: {
-          user: ["create"],
-        },
-      },
-      headers: await headers(),
-    });
-    if (error || !success) {
-      return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
-    }
-
     const { feature, initialPrice, status } = await request.json();
 
     if (!feature || !initialPrice) {
@@ -149,26 +107,6 @@ export async function POST(request: Request) {
 
 export async function DELETE(request: Request) {
   try {
-    const session = await auth.api.getSession({
-      headers: await headers(),
-    });
-    if (!session) {
-      return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
-    }
-
-    const { error, success } = await auth.api.userHasPermission({
-      body: {
-        userId: session.user.id,
-        permissions: {
-          user: ["create"],
-        },
-      },
-      headers: await headers(),
-    });
-    if (error || !success) {
-      return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
-    }
-
     const { id } = await request.json();
 
     if (!id) {
@@ -202,26 +140,6 @@ export async function DELETE(request: Request) {
 
 export async function PUT(request: Request) {
   try {
-    const session = await auth.api.getSession({
-      headers: await headers(),
-    });
-    if (!session) {
-      return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
-    }
-
-    const { error, success } = await auth.api.userHasPermission({
-      body: {
-        userId: session.user.id,
-        permissions: {
-          user: ["create"],
-        },
-      },
-      headers: await headers(),
-    });
-    if (error || !success) {
-      return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
-    }
-
     const { id, owningTeam, bidPoints, status } = await request.json();
 
     if (!id) {

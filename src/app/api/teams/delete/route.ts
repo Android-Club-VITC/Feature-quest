@@ -7,10 +7,9 @@ import clientPromise from "@/src/lib/mongo";
 export async function POST() {
   try {
     const session = await getSession();
-    if (!session?.user?.id) {
-      return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+    if (!session) {
+      throw new Error("Session should exist");
     }
-
     const client = await clientPromise;
     const db = client.db();
     const teamsCollection = db.collection("teams");

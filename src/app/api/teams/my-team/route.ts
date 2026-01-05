@@ -7,10 +7,9 @@ import mongoose from "mongoose";
 export async function GET() {
   try {
     const session = await getSession();
-    if (!session?.user?.id) {
-      return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+    if (!session) {
+      throw new Error("Session should exist");
     }
-
     // Get MongoDB collections
     const client = await clientPromise;
     const db = client.db();

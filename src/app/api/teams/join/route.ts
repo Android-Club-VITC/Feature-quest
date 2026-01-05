@@ -6,10 +6,9 @@ import clientPromise from "@/src/lib/mongo";
 export async function POST(request: NextRequest) {
   try {
     const session = await getSession();
-    if (!session?.user?.id) {
-      return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+    if (!session) {
+      throw new Error("Session should exist");
     }
-
     const { joinCode } = await request.json();
 
     if (

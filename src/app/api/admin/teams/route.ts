@@ -1,35 +1,10 @@
 import { NextResponse } from "next/server";
 import { ObjectId } from "mongodb";
-import { auth } from "@/src/lib/auth";
 import mongoose from "mongoose";
 import clientPromise from "@/src/lib/mongo";
-import { headers } from "next/headers";
 
 export async function GET() {
   try {
-    const session = await auth.api.getSession({
-      headers: await headers(),
-    });
-
-    if (!session?.user?.id) {
-      return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
-    }
-
-    // Check if user has admin permissions
-    const { error, success } = await auth.api.userHasPermission({
-      body: {
-        userId: session.user.id,
-        permissions: {
-          user: ["create"],
-        },
-      },
-      headers: await headers(),
-    });
-
-    if (error || !success) {
-      return NextResponse.json({ error: "Forbidden" }, { status: 403 });
-    }
-
     // Fetch all teams
     const client = await clientPromise;
     const db = client.db();
