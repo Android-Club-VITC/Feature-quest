@@ -53,10 +53,11 @@ import {
 interface Feature {
   id: string;
   feature: string;
+  type: "advanced" | "normal";
   owningTeam: string | null;
   initialPrice: number;
   biddedPrice?: number;
-  status: "bidding" | "owned" | "not_released";
+  status: "bidding" | "owned" | "not_released" | "available" | "purchased";
   createdAt: string;
   updatedAt: string;
 }
@@ -75,8 +76,14 @@ export default function AdminFeaturesPage() {
   const [featureToDelete, setFeatureToDelete] = useState<Feature | null>(null);
   const [newFeature, setNewFeature] = useState({
     feature: "",
+    type: "advanced" as "advanced" | "normal",
     initialPrice: "",
-    status: "not_released" as "bidding" | "owned" | "not_released",
+    status: "not_released" as
+      | "bidding"
+      | "owned"
+      | "not_released"
+      | "available"
+      | "purchased",
   });
   const [assignData, setAssignData] = useState({
     teamId: "",
@@ -125,6 +132,7 @@ export default function AdminFeaturesPage() {
       setIsCreateDialogOpen(false);
       setNewFeature({
         feature: "",
+        type: "advanced",
         initialPrice: "",
         status: "not_released",
       });
@@ -228,6 +236,10 @@ export default function AdminFeaturesPage() {
         return <Badge variant="default">Owned</Badge>;
       case "not_released":
         return <Badge variant="outline">Not Released</Badge>;
+      case "available":
+        return <Badge variant="secondary">Available</Badge>;
+      case "purchased":
+        return <Badge variant="default">Purchased</Badge>;
       default:
         return <Badge variant="outline">{status}</Badge>;
     }
@@ -276,8 +288,32 @@ export default function AdminFeaturesPage() {
                   />
                 </div>
                 <div className="grid grid-cols-4 items-center gap-4">
+                  <Label htmlFor="type" className="text-right">
+                    Type *
+                  </Label>
+                  <Select
+                    value={newFeature.type}
+                    onValueChange={(value: "advanced" | "normal") =>
+                      setNewFeature((prev) => ({
+                        ...prev,
+                        type: value,
+                        status:
+                          value === "normal" ? "available" : "not_released",
+                      }))
+                    }
+                  >
+                    <SelectTrigger className="col-span-3">
+                      <SelectValue placeholder="Select type" />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="advanced">Advanced</SelectItem>
+                      <SelectItem value="normal">Normal</SelectItem>
+                    </SelectContent>
+                  </Select>
+                </div>
+                <div className="grid grid-cols-4 items-center gap-4">
                   <Label htmlFor="initialPrice" className="text-right">
-                    Initial Price *
+                    Price *
                   </Label>
                   <Input
                     id="initialPrice"
@@ -299,17 +335,28 @@ export default function AdminFeaturesPage() {
                   </Label>
                   <Select
                     value={newFeature.status}
-                    onValueChange={(
-                      value: "bidding" | "owned" | "not_released"
-                    ) => setNewFeature((prev) => ({ ...prev, status: value }))}
+                    onValueChange={(value: typeof newFeature.status) =>
+                      setNewFeature((prev) => ({ ...prev, status: value }))
+                    }
                   >
                     <SelectTrigger className="col-span-3">
                       <SelectValue placeholder="Select status" />
                     </SelectTrigger>
                     <SelectContent>
-                      <SelectItem value="not_released">Not Released</SelectItem>
-                      <SelectItem value="bidding">Bidding</SelectItem>
-                      <SelectItem value="owned">Owned</SelectItem>
+                      {newFeature.type === "advanced" ? (
+                        <>
+                          <SelectItem value="not_released">
+                            Not Released
+                          </SelectItem>
+                          <SelectItem value="bidding">Bidding</SelectItem>
+                          <SelectItem value="owned">Owned</SelectItem>
+                        </>
+                      ) : (
+                        <>
+                          <SelectItem value="available">Available</SelectItem>
+                          <SelectItem value="purchased">Purchased</SelectItem>
+                        </>
+                      )}
                     </SelectContent>
                   </Select>
                 </div>
@@ -440,7 +487,8 @@ export default function AdminFeaturesPage() {
                 <TableHeader>
                   <TableRow>
                     <TableHead>Feature</TableHead>
-                    <TableHead>Initial Price</TableHead>
+                    <TableHead>Type</TableHead>
+                    <TableHead>Price</TableHead>
                     <TableHead>Bidded Price</TableHead>
                     <TableHead>Status</TableHead>
                     <TableHead>Owning Team</TableHead>
@@ -453,6 +501,17 @@ export default function AdminFeaturesPage() {
                     <TableRow key={feature.id}>
                       <TableCell className="font-medium">
                         {feature.feature}
+                      </TableCell>
+                      <TableCell>
+                        <Badge
+                          variant={
+                            feature.type === "advanced"
+                              ? "default"
+                              : "secondary"
+                          }
+                        >
+                          {feature.type}
+                        </Badge>
                       </TableCell>
                       <TableCell>{feature.initialPrice}</TableCell>
                       <TableCell>

@@ -23,6 +23,7 @@ export async function GET() {
         return {
           id: feature._id.toString(),
           feature: feature.feature,
+          type: feature.type,
           owningTeam: owningTeamName,
           initialPrice: feature.initialPrice,
           biddedPrice: feature.biddedPrice,
@@ -45,20 +46,34 @@ export async function GET() {
 
 export async function POST(request: Request) {
   try {
-    const { feature, initialPrice, status } = await request.json();
+    const { feature, type, initialPrice, status } = await request.json();
 
-    if (!feature || !initialPrice) {
+    if (!feature || !initialPrice || !type) {
       return NextResponse.json(
-        { error: "Feature name and initial price are required" },
+        { error: "Feature name, type, and price are required" },
         { status: 400 }
       );
     }
 
-    const validStatuses = ["bidding", "owned", "not_released"];
+    const validTypes = ["advanced", "normal"];
+    if (!validTypes.includes(type)) {
+      return NextResponse.json(
+        { error: "Invalid type. Must be advanced or normal" },
+        { status: 400 }
+      );
+    }
+
+    const validStatuses = [
+      "bidding",
+      "owned",
+      "not_released",
+      "available",
+      "purchased",
+    ];
     if (status && !validStatuses.includes(status)) {
       return NextResponse.json(
         {
-          error: "Invalid status. Must be one of: bidding, owned, not_released",
+          error: "Invalid status.",
         },
         { status: 400 }
       );
@@ -81,8 +96,9 @@ export async function POST(request: Request) {
 
     const newFeature = {
       feature: feature.trim(),
+      type,
       initialPrice: parseInt(initialPrice),
-      status: status || "not_released",
+      status: status || (type === "normal" ? "available" : "not_released"),
       createdAt: new Date(),
       updatedAt: new Date(),
     };
