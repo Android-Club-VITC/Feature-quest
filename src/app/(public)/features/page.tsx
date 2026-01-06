@@ -19,6 +19,16 @@ import {
 } from "@/src/components/ui/table";
 import { Badge } from "@/src/components/ui/badge";
 import { Skeleton } from "@/src/components/ui/skeleton";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from "@/src/components/ui/alert-dialog";
 import { Button } from "@/src/components/ui/button";
 import { toast } from "sonner";
 import { fetchUserTeam } from "@/src/services/FetchUserTeam";
@@ -52,7 +62,11 @@ export default function PublicFeaturesPage() {
   const { data: teamData } = useQuery({
     queryKey: ["user-team"],
     queryFn: fetchUserTeam,
+    enabled: typeof window !== "undefined",
   });
+
+  const [isBuyDialogOpen, setIsBuyDialogOpen] = React.useState(false);
+  const [featureToBuy, setFeatureToBuy] = React.useState<Feature | null>(null);
 
   const buyFeatureMutation = useMutation({
     mutationFn: async (featureId: string) => {
@@ -76,6 +90,19 @@ export default function PublicFeaturesPage() {
       toast.error(error.message);
     },
   });
+
+  const handleBuyClick = (feature: Feature) => {
+    setFeatureToBuy(feature);
+    setIsBuyDialogOpen(true);
+  };
+
+  const confirmBuy = () => {
+    if (featureToBuy) {
+      buyFeatureMutation.mutate(featureToBuy.id);
+      setIsBuyDialogOpen(false);
+      setFeatureToBuy(null);
+    }
+  };
 
   const advancedFeatures =
     featuresData?.features?.filter((f: Feature) => f.type === "advanced") || [];
@@ -298,9 +325,7 @@ export default function PublicFeaturesPage() {
                             teamData.currentPoints >= feature.initialPrice ? (
                               <Button
                                 size="sm"
-                                onClick={() =>
-                                  buyFeatureMutation.mutate(feature.id)
-                                }
+                                onClick={() => handleBuyClick(feature)}
                                 disabled={buyFeatureMutation.isPending}
                               >
                                 {buyFeatureMutation.isPending
@@ -322,6 +347,30 @@ export default function PublicFeaturesPage() {
             )}
           </CardContent>
         </Card>
+
+        <AlertDialog open={isBuyDialogOpen} onOpenChange={setIsBuyDialogOpen}>
+          <AlertDialogContent>
+            <AlertDialogHeader>
+              <AlertDialogTitle>Confirm Purchase</AlertDialogTitle>
+              <AlertDialogDescription>
+                Are you sure you want to buy &quot;{featureToBuy?.feature}&quot;
+                for {featureToBuy?.initialPrice} points? This action cannot be
+                undone.
+              </AlertDialogDescription>
+            </AlertDialogHeader>
+            <AlertDialogFooter>
+              <AlertDialogCancel>Cancel</AlertDialogCancel>
+              <AlertDialogAction
+                onClick={confirmBuy}
+                disabled={buyFeatureMutation.isPending}
+              >
+                {buyFeatureMutation.isPending
+                  ? "Buying..."
+                  : "Confirm Purchase"}
+              </AlertDialogAction>
+            </AlertDialogFooter>
+          </AlertDialogContent>
+        </AlertDialog>
       </div>
     </div>
   );
