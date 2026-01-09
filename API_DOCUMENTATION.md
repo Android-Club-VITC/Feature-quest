@@ -199,6 +199,103 @@ Get the ranked list of all verified teams.
 
 ---
 
+## Questions API
+
+### Get Questions
+Retrieve all available CTF challenges for the authenticated user's team.
+
+**Endpoint:** `GET /api/questions`
+
+**Authentication:** Required
+
+**Request Body:** None
+
+**Requirements:**
+- User must be authenticated
+- User must be a member of a verified team
+- Only verified teams can access challenges
+
+**Success Response (200):**
+```json
+{
+  "questions": [
+    {
+      "id": "string",
+      "title": "string",
+      "description": "string",
+      "objective": "string (optional)",
+      "notes": "string (optional)",
+      "hints": ["string"],
+      "points": "number",
+      "category": "string",
+      "resources": ["string"],
+      "solved": "boolean"
+    }
+  ]
+}
+```
+
+**Response Fields:**
+- `id`: Unique identifier for the question
+- `title`: Challenge title
+- `description`: Detailed challenge description
+- `objective`: Learning objective (optional)
+- `notes`: Additional notes (optional)
+- `hints`: Array of hint strings
+- `points`: Points awarded for solving
+- `category`: Challenge category (e.g., "Cryptography", "Web Security")
+- `resources`: Array of resource URLs
+- `solved`: Whether the user's team has solved this challenge
+
+**Error Responses:**
+- `401`: Unauthorized (user not logged in)
+- `404`: Team not found or not verified
+- `500`: Internal server error
+
+**Notes:**
+- Only verified teams can access challenges
+- The `solved` field indicates if the user's current team has completed the challenge
+- Hints are provided as an array of strings
+- Resources are external links that may help with the challenge
+
+### Submit Answer
+Submit an answer (flag) for a specific challenge.
+
+**Endpoint:** `POST /api/questions/submit`
+
+**Authentication:** Required
+
+**Request Body:**
+```json
+{
+  "questionId": "string",
+  "answer": "string"
+}
+```
+
+**Requirements:**
+- User must be authenticated
+- User must be a member of a verified team
+- Question ID must exist
+- Answer must match the exact flag (case-sensitive)
+
+**Success Response (200):**
+```json
+{
+  "success": true,
+  "message": "Correct answer! Points awarded.",
+  "points": 100
+}
+```
+
+**Error Responses:**
+- `400`: Invalid request, question already solved, or incorrect answer
+- `401`: Unauthorized
+- `404`: Team not found/not verified or question not found
+- `500`: Internal server error
+
+---
+
 ## Admin API
 
 ### List Users
@@ -424,6 +521,22 @@ All error responses follow this format:
 }
 ```
 
+### Question Object
+```typescript
+{
+  id: string;
+  title: string;
+  description: string;
+  objective?: string;
+  notes?: string;
+  hints: string[];
+  points: number;
+  category: string;
+  resources: string[];
+  solved: boolean;
+}
+```
+
 ### Team Member Object
 ```typescript
 {
@@ -446,6 +559,6 @@ All error responses follow this format:
 
 ---
 
-*Last updated: January 4, 2026*
+*Last updated: January 9, 2026*
 
 
