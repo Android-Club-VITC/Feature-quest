@@ -11,13 +11,6 @@ import {
 import { Input } from "@/src/components/ui/input";
 import { Label } from "@/src/components/ui/label";
 import { Textarea } from "@/src/components/ui/textarea";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/src/components/ui/select";
 import { Button } from "@/src/components/ui/button";
 
 interface CreateEditQuestionDialogProps {
@@ -189,28 +182,18 @@ const CreateEditQuestionDialog: React.FC<CreateEditQuestionDialogProps> = ({
             <Label htmlFor="category" className="text-right">
               Category
             </Label>
-            <Select
+            <Input
+              id="category"
               value={newQuestion.category}
-              onValueChange={(value) =>
-                setNewQuestion((prev) => ({ ...prev, category: value }))
+              onChange={(e) =>
+                setNewQuestion((prev) => ({
+                  ...prev,
+                  category: e.target.value,
+                }))
               }
-            >
-              <SelectTrigger className="col-span-3">
-                <SelectValue placeholder="Select category" />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value="Cryptography">Cryptography</SelectItem>
-                <SelectItem value="Web Security">Web Security</SelectItem>
-                <SelectItem value="Forensics">Forensics</SelectItem>
-                <SelectItem value="Reverse Engineering">
-                  Reverse Engineering
-                </SelectItem>
-                <SelectItem value="Binary Exploitation">
-                  Binary Exploitation
-                </SelectItem>
-                <SelectItem value="Miscellaneous">Miscellaneous</SelectItem>
-              </SelectContent>
-            </Select>
+              className="col-span-3"
+              placeholder="Enter category"
+            />
           </div>
           <div className="grid grid-cols-4 items-center gap-4">
             <Label htmlFor="flag" className="text-right">

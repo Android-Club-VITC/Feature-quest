@@ -113,17 +113,24 @@ const QuestionDetailsDialog: React.FC<QuestionDetailsDialogProps> = ({
                       Resources
                     </p>
                     <div className="space-y-1">
-                      {selectedQuestion.resources.map((resource, index) => (
-                        <a
-                          key={index}
-                          href={resource}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          className="text-sm text-blue-600 hover:text-blue-800 underline block"
-                        >
-                          {resource}
-                        </a>
-                      ))}
+                      {selectedQuestion.resources.map((resource, index) => {
+                        const displayText =
+                          resource.length > 50
+                            ? `${resource.substring(0, 47)}...`
+                            : resource;
+                        return (
+                          <a
+                            key={index}
+                            href={resource}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="text-sm text-blue-600 hover:text-blue-800 underline block break-all"
+                            title={resource}
+                          >
+                            {displayText}
+                          </a>
+                        );
+                      })}
                     </div>
                   </div>
                 )}

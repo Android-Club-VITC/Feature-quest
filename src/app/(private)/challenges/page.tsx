@@ -22,8 +22,12 @@ interface Question {
   id: string;
   title: string;
   description: string;
+  objective?: string;
+  notes?: string;
+  hints: string[];
   points: number;
   category: string;
+  resources: string[];
   solved: boolean;
 }
 
@@ -169,6 +173,59 @@ const ChallengesPage = () => {
               </CardHeader>
               <CardContent className="space-y-4">
                 <p className="text-sm">{question.description}</p>
+                {question.objective && (
+                  <div>
+                    <p className="text-sm font-medium text-muted-foreground">
+                      Objective
+                    </p>
+                    <p className="text-sm">{question.objective}</p>
+                  </div>
+                )}
+                {question.notes && (
+                  <div>
+                    <p className="text-sm font-medium text-muted-foreground">
+                      Notes
+                    </p>
+                    <p className="text-sm">{question.notes}</p>
+                  </div>
+                )}
+                {question.resources && question.resources.length > 0 && (
+                  <div>
+                    <p className="text-sm font-medium text-muted-foreground">
+                      Resources
+                    </p>
+                    <div className="space-y-1">
+                      {question.resources.map((resource, index) => (
+                        <a
+                          key={index}
+                          href={resource}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="text-sm text-blue-600 hover:text-blue-800 underline block break-all"
+                          title={resource}
+                        >
+                          {resource.length > 50
+                            ? `${resource.substring(0, 47)}...`
+                            : resource}
+                        </a>
+                      ))}
+                    </div>
+                  </div>
+                )}
+                {question.hints && question.hints.length > 0 && (
+                  <div>
+                    <p className="text-sm font-medium text-muted-foreground">
+                      Hints
+                    </p>
+                    <div className="space-y-1">
+                      {question.hints.map((hint, index) => (
+                        <p key={index} className="text-sm">
+                          {index + 1}. {hint}
+                        </p>
+                      ))}
+                    </div>
+                  </div>
+                )}
                 {question.solved ? (
                   <div className="bg-chart-4/10 dark:bg-chart-4/20 border border-chart-4/20 dark:border-chart-4/30 rounded-lg p-4 text-center">
                     <p className="text-chart-4 font-semibold">

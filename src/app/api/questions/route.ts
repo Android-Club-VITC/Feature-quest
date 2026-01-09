@@ -39,8 +39,12 @@ export async function GET() {
       id: q._id.toString(),
       title: q.title,
       description: q.description,
+      objective: q.objective,
+      notes: q.notes,
+      hints: q.hints || [],
       points: q.points,
       category: q.category,
+      resources: q.resources || [],
       solved: solvedQuestionIds.includes(q._id.toString()),
     }));
 
