@@ -45,8 +45,12 @@ interface Question {
   id: string;
   title: string;
   description: string;
+  objective?: string;
+  notes?: string;
+  hints?: string[];
   points: number;
   category: string;
+  resources: string[];
   solvedBy: string[]; // team ids
 }
 
@@ -88,12 +92,18 @@ const AdminQuestionsPage = () => {
 
   // Create question form state
   const [isCreateDialogOpen, setIsCreateDialogOpen] = useState(false);
+  const [isEditMode, setIsEditMode] = useState(false);
+  const [editingQuestion, setEditingQuestion] = useState<Question | null>(null);
   const [newQuestion, setNewQuestion] = useState({
     title: "",
     description: "",
+    objective: "",
+    notes: "",
+    hints: "",
     points: "",
     category: "",
     flag: "",
+    resources: "",
   });
 
   // Dialog states
@@ -105,10 +115,27 @@ const AdminQuestionsPage = () => {
 
   const createQuestionMutation = useMutation({
     mutationFn: async (questionData: typeof newQuestion) => {
+      const resourcesArray = questionData.resources
+        ? questionData.resources
+            .split("\n")
+            .map((r) => r.trim())
+            .filter((r) => r)
+        : [];
+      const hintsArray = questionData.hints
+        ? questionData.hints
+            .split("\n")
+            .map((h) => h.trim())
+            .filter((h) => h)
+        : [];
+
       const response = await fetch("/api/admin/questions", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(questionData),
+        body: JSON.stringify({
+          ...questionData,
+          resources: resourcesArray,
+          hints: hintsArray,
+        }),
       });
       if (!response.ok) {
         const error = await response.json();
@@ -122,11 +149,89 @@ const AdminQuestionsPage = () => {
       setNewQuestion({
         title: "",
         description: "",
+        objective: "",
+        notes: "",
+        hints: "",
         points: "",
         category: "",
         flag: "",
+        resources: "",
       });
       toast.success("Question created successfully!");
+    },
+    onError: (error: Error) => {
+      toast.error(error.message);
+    },
+  });
+
+  const updateQuestionMutation = useMutation({
+    mutationFn: async (questionData: typeof newQuestion & { id: string }) => {
+      const resourcesArray = questionData.resources
+        ? questionData.resources
+            .split("\n")
+            .map((r) => r.trim())
+            .filter((r) => r)
+        : [];
+      const hintsArray = questionData.hints
+        ? questionData.hints
+            .split("\n")
+            .map((h) => h.trim())
+            .filter((h) => h)
+        : [];
+
+      const response = await fetch("/api/admin/questions", {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          id: questionData.id,
+          ...questionData,
+          resources: resourcesArray,
+          hints: hintsArray,
+        }),
+      });
+      if (!response.ok) {
+        const error = await response.json();
+        throw new Error(error.error);
+      }
+      return response.json();
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["admin-questions"] });
+      setIsCreateDialogOpen(false);
+      setIsEditMode(false);
+      setEditingQuestion(null);
+      setNewQuestion({
+        title: "",
+        description: "",
+        objective: "",
+        notes: "",
+        hints: "",
+        points: "",
+        category: "",
+        flag: "",
+        resources: "",
+      });
+      toast.success("Question updated successfully!");
+    },
+    onError: (error: Error) => {
+      toast.error(error.message);
+    },
+  });
+
+  const deleteQuestionMutation = useMutation({
+    mutationFn: async (id: string) => {
+      const response = await fetch(`/api/admin/questions?id=${id}`, {
+        method: "DELETE",
+      });
+      if (!response.ok) {
+        const error = await response.json();
+        throw new Error(error.error);
+      }
+      return response.json();
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["admin-questions"] });
+      toast.success("Question deleted successfully!");
     },
     onError: (error: Error) => {
       toast.error(error.message);
@@ -145,6 +250,32 @@ const AdminQuestionsPage = () => {
       return;
     }
     createQuestionMutation.mutate(newQuestion);
+  };
+
+  const handleEditQuestion = () => {
+    if (!editingQuestion) return;
+    updateQuestionMutation.mutate({ ...newQuestion, id: editingQuestion.id });
+  };
+
+  const handleDeleteQuestion = (id: string) => {
+    deleteQuestionMutation.mutate(id);
+  };
+
+  const openEditDialog = (question: Question) => {
+    setIsEditMode(true);
+    setEditingQuestion(question);
+    setNewQuestion({
+      title: question.title,
+      description: question.description,
+      objective: question.objective || "",
+      notes: question.notes || "",
+      hints: question.hints?.join("\n") || "",
+      points: question.points.toString(),
+      category: question.category,
+      flag: question.flag,
+      resources: question.resources?.join("\n") || "",
+    });
+    setIsCreateDialogOpen(true);
   };
 
   return (
@@ -166,9 +297,13 @@ const AdminQuestionsPage = () => {
             </DialogTrigger>
             <DialogContent className="sm:max-w-[600px]">
               <DialogHeader>
-                <DialogTitle>Create New Question</DialogTitle>
+                <DialogTitle>
+                  {isEditMode ? "Edit Question" : "Create New Question"}
+                </DialogTitle>
                 <DialogDescription>
-                  Add a new CTF challenge for teams to solve.
+                  {isEditMode
+                    ? "Modify the CTF challenge details."
+                    : "Add a new CTF challenge for teams to solve."}
                 </DialogDescription>
               </DialogHeader>
               <div className="grid gap-4 py-4">
@@ -203,7 +338,58 @@ const AdminQuestionsPage = () => {
                       }))
                     }
                     className="col-span-3"
-                    placeholder="Question description and hints"
+                    placeholder="Question description"
+                  />
+                </div>
+                <div className="grid grid-cols-4 items-center gap-4">
+                  <Label htmlFor="objective" className="text-right">
+                    Objective
+                  </Label>
+                  <Textarea
+                    id="objective"
+                    value={newQuestion.objective}
+                    onChange={(e) =>
+                      setNewQuestion((prev) => ({
+                        ...prev,
+                        objective: e.target.value,
+                      }))
+                    }
+                    className="col-span-3"
+                    placeholder="Question objective"
+                  />
+                </div>
+                <div className="grid grid-cols-4 items-center gap-4">
+                  <Label htmlFor="notes" className="text-right">
+                    Notes
+                  </Label>
+                  <Textarea
+                    id="notes"
+                    value={newQuestion.notes}
+                    onChange={(e) =>
+                      setNewQuestion((prev) => ({
+                        ...prev,
+                        notes: e.target.value,
+                      }))
+                    }
+                    className="col-span-3"
+                    placeholder="Additional notes"
+                  />
+                </div>
+                <div className="grid grid-cols-4 items-center gap-4">
+                  <Label htmlFor="hints" className="text-right">
+                    Hints
+                  </Label>
+                  <Textarea
+                    id="hints"
+                    value={newQuestion.hints}
+                    onChange={(e) =>
+                      setNewQuestion((prev) => ({
+                        ...prev,
+                        hints: e.target.value,
+                      }))
+                    }
+                    className="col-span-3"
+                    placeholder="Hints (one per line)"
                   />
                 </div>
                 <div className="grid grid-cols-4 items-center gap-4">
@@ -270,14 +456,39 @@ const AdminQuestionsPage = () => {
                     placeholder="CTF{correct_flag_here}"
                   />
                 </div>
+                <div className="grid grid-cols-4 items-center gap-4">
+                  <Label htmlFor="resources" className="text-right">
+                    Resources
+                  </Label>
+                  <Textarea
+                    id="resources"
+                    value={newQuestion.resources}
+                    onChange={(e) =>
+                      setNewQuestion((prev) => ({
+                        ...prev,
+                        resources: e.target.value,
+                      }))
+                    }
+                    className="col-span-3"
+                    placeholder="Enter resource links (one per line)&#10;https://example.com/file.xlsx&#10;https://example.com/guide.pdf"
+                  />
+                </div>
               </div>
               <DialogFooter>
                 <Button
                   type="submit"
-                  onClick={handleCreateQuestion}
-                  disabled={createQuestionMutation.isPending}
+                  onClick={isEditMode ? handleEditQuestion : handleCreateQuestion}
+                  disabled={
+                    isEditMode
+                      ? updateQuestionMutation.isPending
+                      : createQuestionMutation.isPending
+                  }
                 >
-                  {createQuestionMutation.isPending
+                  {isEditMode
+                    ? updateQuestionMutation.isPending
+                      ? "Updating..."
+                      : "Update Question"
+                    : createQuestionMutation.isPending
                     ? "Creating..."
                     : "Create Question"}
                 </Button>
@@ -307,6 +518,7 @@ const AdminQuestionsPage = () => {
                     <TableHead>Question</TableHead>
                     <TableHead>Category</TableHead>
                     <TableHead>Points</TableHead>
+                    <TableHead>Resources</TableHead>
                     <TableHead>Solved By Teams</TableHead>
                     <TableHead>Solve Count</TableHead>
                     <TableHead>Actions</TableHead>
@@ -322,6 +534,18 @@ const AdminQuestionsPage = () => {
                         <Badge variant="outline">{question.category}</Badge>
                       </TableCell>
                       <TableCell>{question.points}</TableCell>
+                      <TableCell>
+                        {question.resources && question.resources.length > 0 ? (
+                          <Badge variant="secondary">
+                            {question.resources.length} resource
+                            {question.resources.length !== 1 ? "s" : ""}
+                          </Badge>
+                        ) : (
+                          <span className="text-sm text-muted-foreground">
+                            None
+                          </span>
+                        )}
+                      </TableCell>
                       <TableCell>
                         <div className="flex flex-wrap gap-1">
                           {question.solvedBy.length > 0 ? (
@@ -478,6 +702,27 @@ const AdminQuestionsPage = () => {
                   </p>
                   <p className="text-sm">{selectedQuestion.description}</p>
                 </div>
+                {selectedQuestion.resources &&
+                  selectedQuestion.resources.length > 0 && (
+                    <div className="col-span-2">
+                      <p className="text-sm font-medium text-muted-foreground">
+                        Resources
+                      </p>
+                      <div className="space-y-1">
+                        {selectedQuestion.resources.map((resource, index) => (
+                          <a
+                            key={index}
+                            href={resource}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="text-sm text-blue-600 hover:text-blue-800 underline block"
+                          >
+                            {resource}
+                          </a>
+                        ))}
+                      </div>
+                    </div>
+                  )}
               </div>
 
               <div>
