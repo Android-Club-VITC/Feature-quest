@@ -4,6 +4,7 @@ export interface TeamLeaderboardItem {
   rank: number;
   id: string;
   name: string;
+  questionsSolved: number;
   pointsEarned: number;
   currentPoints: number;
 }

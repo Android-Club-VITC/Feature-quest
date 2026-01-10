@@ -230,7 +230,7 @@ const LeaderBoardPage = () => {
                   rank={entry.rank}
                   teamName={entry.name}
                   tokens={entry.currentPoints}
-                  challengesSolved={4}
+                  challengesSolved={entry?.questionsSolved}
                   rankChange={entry.rank}
                   isCurrentUser={false}
                 />

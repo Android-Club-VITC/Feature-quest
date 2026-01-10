@@ -18,10 +18,11 @@ export async function GET() {
       rank: index + 1,
       id: team._id.toString(),
       name: team.name,
+      questionsSolved: team.solvedQuestions?.length || 0,
       pointsEarned: team.pointsEarned || 0,
       currentPoints: team.currentPoints || 0,
     }));
-
+    // console.log(rankedTeams);
     return NextResponse.json(rankedTeams);
   } catch (error) {
     console.error("Error fetching leaderboard:", error);
