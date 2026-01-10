@@ -1,32 +1,35 @@
 "use client";
 
 import Link from "next/link";
-import React, { useState } from "react";
+import { usePathname, useRouter } from "next/navigation";
+import { useState } from "react";
 import { authClient } from "@/src/lib/auth-client";
-import { Button } from "@/src/components/ui/button";
-import { useRouter } from "next/navigation";
 import { toast } from "sonner";
+import { QuestLogo } from "@/src/components/ui/QuestLogo";
+
+const navItems = [
+  { path: "/challenges", label: "CHALLENGES" },
+  { path: "/leaderboard", label: "LEADERBOARD" },
+  { path: "/profile", label: "PROFILE" },
+  
+];
 
 const Navbar = () => {
-  const { data: session, isPending } = authClient.useSession();
+  const pathname = usePathname();
   const router = useRouter();
+  const { data: session, isPending } = authClient.useSession();
   const [isLoggingOut, setIsLoggingOut] = useState(false);
 
   const handleSignOut = async () => {
     setIsLoggingOut(true);
     toast.loading("Signing out...", { id: "logout" });
 
-    // Add a small delay for smooth experience
-    await new Promise((resolve) => setTimeout(resolve, 2000));
-
     await authClient.signOut({
       fetchOptions: {
         onSuccess: () => {
-          toast.success("Signed out successfully", { id: "logout" });
-          setTimeout(() => {
-            router.push("/signin");
-            router.refresh();
-          }, 500);
+          toast.success("Signed out", { id: "logout" });
+          router.push("/signin");
+          router.refresh();
         },
         onError: () => {
           setIsLoggingOut(false);
@@ -37,103 +40,154 @@ const Navbar = () => {
   };
 
   return (
-    <nav className="flex items-center justify-between w-full h-16 px-4 md:px-8 bg-background text-foreground border-b">
-      <div className="flex items-center space-x-6">
-        <Link
-          href="/"
-          className="text-xl font-bold hover:text-primary transition-colors bg-linear-to-r from-primary to-accent bg-clip-text text-transparent"
-        >
-          Feature Quest
-        </Link>
-        <div className="hidden md:flex items-center space-x-4">
-          <Link
-            href="/"
-            className="text-sm hover:text-primary transition-colors"
-          >
-            Home
-          </Link>
-          {session && (
-            <>
-              <Link
-                href="/dashboard"
-                className="text-sm hover:text-primary transition-colors"
-              >
-                Dashboard
-              </Link>
-              <Link
-                href="/profile"
-                className="text-sm hover:text-primary transition-colors"
-              >
-                Profile
-              </Link>
-              <Link
-                href="/challenges"
-                className="text-sm hover:text-primary transition-colors"
-              >
-                Challenges
-              </Link>
-              <Link
-                href="/leaderboard"
-                className="text-sm hover:text-primary transition-colors"
-              >
-                Leaderboard
-              </Link>
-            </>
-          )}
-        </div>
-      </div>
-      <div className="flex items-center space-x-4">
-        {isPending ? (
-          <span className="text-sm text-muted-foreground">Loading...</span>
-        ) : session ? (
-          <>
-            <span className="hidden md:inline text-sm text-muted-foreground">
-              Welcome, {session.user.name || session.user.email}
+    <nav className="bg-background sticky top-0 z-50
+                border-b-2 border-foreground
+                shadow-[0_2px_0_0_hsl(var(--foreground))]">
+      <style>{`
+        .border-brutal {
+          border: 3px solid #000;
+          box-shadow: 4px 4px 0 #000;
+        }
+        .border-brutal-thick {
+          border: 4px solid #000;
+          box-shadow: 6px 6px 0 #000;
+        }
+        .border-dashed-brutal {
+          border: 2px dashed #000;
+        }
+        .border-b-brutal {
+          border-bottom: 3px solid #000;
+        }
+        .system-label {
+          font-family: 'Courier New', monospace;
+          font-size: 0.75rem;
+          font-weight: 700;
+          letter-spacing: 0.1em;
+          color: #666;
+        }
+        .font-display {
+          font-family: 'Impact', 'Arial Black', sans-serif;
+        }
+        .font-mono {
+          font-family: 'Courier New', monospace;
+        }
+        .btn-primary {
+          background: #000;
+          color: #fff;
+          border: 3px solid #000;
+          padding: 1rem 2rem;
+          font-family:'Courier New', monospace;
+          font-weight: 700;
+          font-size: 1rem;
+          letter-spacing: 0.05em;
+          text-transform: uppercase;
+          cursor: pointer;
+          transition: all 0.2s;
+          box-shadow: 4px 4px 0 #666;
+        }
+        .btn-primary:hover:not(:disabled) {
+          transform: translate(2px, 2px);
+          box-shadow: 2px 2px 0 #666;
+        }
+        .btn-primary:disabled {
+          opacity: 0.5;
+          cursor: not-allowed;
+        }
+        .bg-background {
+          background-color: #f5f5f0;
+        }
+        .bg-foreground {
+          background-color: #000;
+        }
+        .text-background {
+          color: #f5f5f0;
+        }
+        .bg-surface-sunken {
+          background-color: #e8e8dd;
+        }
+        .text-primary {
+          color: #ff6b35;
+        }
+        .text-secondary {
+          color: #ffd23f;
+        }
+        .text-tertiary {
+          color: #00d4ff;
+        }
+        .text-muted-foreground {
+          color: #666;
+        }
+        .bg-primary\\/10 {
+          background-color: rgba(255, 107, 53, 0.1);
+        }
+        .bg-secondary\\/40 {
+          background-color: rgba(255, 210, 63, 0.4);
+        }
+        .bg-accent\\/15 {
+          background-color: rgba(0, 212, 255, 0.15);
+        }
+      `}</style>
+
+      <div className="max-w-7xl mx-auto px-4">
+        <div className="flex items-center justify-between h-16">
+          
+          {/* Logo */}
+          <div className="flex items-center gap-3">
+            <QuestLogo size={32} />
+            <span className="font-bold text-2xl tracking-tight">
+              FEATURE<span className="text-primary">QUEST</span>
             </span>
-            <Button
-              variant="outline"
-              size="sm"
-              onClick={handleSignOut}
-              disabled={isLoggingOut}
-            >
-              {isLoggingOut ? (
-                <>
-                  <svg
-                    className="animate-spin -ml-1 mr-2 h-4 w-4"
-                    xmlns="http://www.w3.org/2000/svg"
-                    fill="none"
-                    viewBox="0 0 24 24"
-                  >
-                    <circle
-                      className="opacity-25"
-                      cx="12"
-                      cy="12"
-                      r="10"
-                      stroke="currentColor"
-                      strokeWidth="4"
-                    ></circle>
-                    <path
-                      className="opacity-75"
-                      fill="currentColor"
-                      d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"
-                    ></path>
-                  </svg>
-                  Signing out...
-                </>
+          </div>
+
+          {/* Navigation */}
+          <div className="flex items-center">
+            {navItems.map((item) => {
+              const isActive = pathname === item.path;
+
+              return (
+                <Link
+                  key={item.path}
+                  href={item.path}
+                  className={`
+                    px-4 py-2 font-mono text-sm uppercase tracking-wide
+                    border-l-brutal transition-colors
+                    ${
+                      isActive
+                        ? "bg-foreground text-background"
+                        : "hover:bg-secondary"
+                    }
+                  `}
+                >
+                  {item.label}
+                </Link>
+              );
+            })}
+
+            {/* Auth Action */}
+            {!isPending && (
+              session ? (
+                <button
+                  onClick={handleSignOut}
+                  disabled={isLoggingOut}
+                  className="px-4 py-2 font-mono text-sm uppercase tracking-wide
+                             border-l-brutal bg-tertiary text-tertiary-foreground
+                             hover:opacity-90 transition-opacity disabled:opacity-50"
+                >
+                  {isLoggingOut ? "LOGGING OUT…" : "LOGOUT"}
+                </button>
               ) : (
-                "Sign Out"
-              )}
-            </Button>
-          </>
-        ) : (
-          <>
-            <Link href="/signin">
-              <Button variant="ghost" size="sm">
-                Sign In
-              </Button>
-            </Link>
-          </>
-        )}
+                <Link
+                  href="/signin"
+                  className="px-4 py-2 font-mono text-sm uppercase tracking-wide
+                             border-l-brutal bg-primary text-primary-foreground
+                             hover:opacity-90 transition-opacity"
+                >
+                  LOGIN
+                </Link>
+              )
+            )}
+          </div>
+        </div>
       </div>
     </nav>
   );

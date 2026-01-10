@@ -1,188 +1,82 @@
-import React from "react";
 import Link from "next/link";
 import { Button } from "@/src/components/ui/button";
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "@/src/components/ui/card";
+import { PageLayout } from "@/src/components/layout/PageLayout";
 
-const HomePage = () => {
+export default function HomePage() {
   return (
-    <div className="min-h-screen bg-linear-to-br from-background via-muted to-accent/10 dark:from-background dark:via-muted dark:to-accent/10">
-      <div className="container mx-auto px-4 py-16">
-        <div className="text-center mb-16">
-          <h1 className="text-4xl md:text-6xl font-bold text-foreground mb-6">
-            Welcome to{" "}
-            <span className="bg-linear-to-r from-primary to-accent bg-clip-text text-transparent">
-              Feature Quest
-            </span>
+    <PageLayout watermark="FEATURE QUEST" sectionIndex="00">
+      <div className="space-y-12">
+
+        {/* Hero */}
+        <div className="border-brutal-thick bg-foreground text-background p-10 relative overflow-hidden">
+          <h1 className="text-5xl md:text-6xl font-bold uppercase tracking-tight mb-6">
+            Welcome to <span className="text-primary">FeatureQuest</span>
           </h1>
-          <p className="text-xl text-muted-foreground mb-8 max-w-2xl mx-auto">
-            Play exciting games to earn points, bid on amazing features, and
-            build exclusive apps!
+          <p className="text-lg max-w-xl mb-8 opacity-90">
+            Play games. Earn points. Bid for power. Build exclusive apps.
           </p>
-          <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4 justify-center max-w-4xl mx-auto">
+
+          <div className="flex flex-wrap gap-4">
             <Link href="/signin">
-              <Button size="lg" className="w-full">
-                Sign In
-              </Button>
+              <button
+                className="border-brutal bg-background text-black px-6 py-3 font-mono font-bold uppercase tracking-wide hover:translate-x-0.5 hover:translate-y-0.5 transition-transform "
+              >
+                Get Started
+              </button>
             </Link>
+
+
             <Link href="/challenges">
-              <Button size="lg" variant="outline" className="w-full">
-                Play Games
-              </Button>
+              <Button className="btn-secondary">Play Games</Button>
             </Link>
             <Link href="/leaderboard">
-              <Button size="lg" variant="outline" className="w-full">
-                Leaderboard
-              </Button>
+              <Button className="btn-secondary">Leaderboard</Button>
             </Link>
             <Link href="/dashboard">
-              <Button size="lg" variant="outline" className="w-full">
-                Dashboard
-              </Button>
+              <Button className="btn-secondary">Dashboard</Button>
             </Link>
           </div>
         </div>
 
-        <div className="grid md:grid-cols-3 gap-8 max-w-6xl mx-auto">
-          <Card>
-            <CardHeader>
-              <CardTitle>Play Games</CardTitle>
-              <CardDescription>
-                Engage in fun and challenging games to earn points.
-              </CardDescription>
-            </CardHeader>
-            <CardContent>
-              <p className="text-sm text-muted-foreground">
-                Dive into exciting challenges and accumulate points with every
-                win.
-              </p>
-            </CardContent>
-          </Card>
-
-          <Card>
-            <CardHeader>
-              <CardTitle>Earn Points</CardTitle>
-              <CardDescription>
-                Accumulate points through gameplay and achievements.
-              </CardDescription>
-            </CardHeader>
-            <CardContent>
-              <p className="text-sm text-muted-foreground">
-                The more you play, the more points you earn. Climb the ranks!
-              </p>
-            </CardContent>
-          </Card>
-
-          <Card>
-            <CardHeader>
-              <CardTitle>Bid for Features</CardTitle>
-              <CardDescription>
-                Use your hard-earned points to bid on exclusive features.
-              </CardDescription>
-            </CardHeader>
-            <CardContent>
-              <p className="text-sm text-muted-foreground">
-                Participate in auctions for amazing features and upgrades.
-              </p>
-            </CardContent>
-          </Card>
-
-          <Card>
-            <CardHeader>
-              <CardTitle>Build Apps</CardTitle>
-              <CardDescription>
-                Build exclusive apps using the features you&apos;ve bidded on.
-              </CardDescription>
-            </CardHeader>
-            <CardContent>
-              <p className="text-sm text-muted-foreground">
-                Unlock premium features through bidding and create your own
-                amazing apps.
-              </p>
-            </CardContent>
-          </Card>
-
-          <Card>
-            <CardHeader>
-              <CardTitle>Leaderboard</CardTitle>
-              <CardDescription>
-                Check your ranking among top players.
-              </CardDescription>
-            </CardHeader>
-            <CardContent>
-              <p className="text-sm text-muted-foreground">
-                See how you stack up against other players and aim for the top.
-              </p>
-            </CardContent>
-          </Card>
-
-          <Card>
-            <CardHeader>
-              <CardTitle>Profile</CardTitle>
-              <CardDescription>
-                Manage your account and track your progress.
-              </CardDescription>
-            </CardHeader>
-            <CardContent>
-              <p className="text-sm text-muted-foreground">
-                Update your profile, view stats, and customize your experience.
-              </p>
-            </CardContent>
-          </Card>
+        {/* Feature Grid */}
+        <div className="grid md:grid-cols-3 gap-0 border-brutal">
+          {[
+            ["Play Games", "Solve challenges and earn points."],
+            ["Earn Points", "Climb ranks and dominate the board."],
+            ["Bid for Features", "Spend points to unlock exclusive tools."],
+            ["Build Apps", "Turn features into powerful products."],
+            ["Leaderboard", "Compete with the best teams."],
+            ["Profile", "Track progress and customize identity."],
+          ].map(([title, desc], i) => (
+            <div key={i} className="p-8 border-r-brutal border-b-brutal">
+              <div className="system-label mb-2">{String(i + 1).padStart(2, "0")}</div>
+              <h3 className="text-xl font-bold uppercase mb-2">{title}</h3>
+              <p className="text-sm opacity-80">{desc}</p>
+            </div>
+          ))}
         </div>
 
-        <div className="mt-16 text-center">
-          <h2 className="text-3xl font-bold mb-8 text-foreground">
-            How It Works
-          </h2>
-          <div className="grid md:grid-cols-3 gap-8 max-w-4xl mx-auto">
-            <div className="flex flex-col items-center">
-              <div className="text-4xl font-bold text-primary mb-4">1</div>
-              <h3 className="text-xl font-semibold mb-2">Play Games</h3>
-              <p className="text-muted-foreground">
-                Engage in exciting challenges and earn points with every win.
-              </p>
-            </div>
-            <div className="flex flex-col items-center">
-              <div className="text-4xl font-bold text-primary mb-4">2</div>
-              <h3 className="text-xl font-semibold mb-2">Bid on Features</h3>
-              <p className="text-muted-foreground">
-                Use your points to bid on exclusive and innovative features.
-              </p>
-            </div>
-            <div className="flex flex-col items-center">
-              <div className="text-4xl font-bold text-primary mb-4">3</div>
-              <h3 className="text-xl font-semibold mb-2">Build Apps</h3>
-              <p className="text-muted-foreground">
-                Create amazing apps using the features you&apos;ve successfully
-                bidded on.
-              </p>
-            </div>
+        {/* How it works */}
+        <div className="border-brutal bg-surface-sunken p-10">
+          <h2 className="text-3xl font-bold uppercase mb-8">How It Works</h2>
+          <div className="grid md:grid-cols-3 gap-8">
+            {[
+              ["Play Games", "Solve challenges to earn points."],
+              ["Bid on Features", "Spend points on exclusive power."],
+              ["Build Apps", "Create products with unlocked features."],
+            ].map(([title, desc], i) => (
+              <div key={i}>
+                <div className="text-5xl font-bold text-primary mb-3">
+                  {i + 1}
+                </div>
+                <h3 className="font-mono uppercase mb-2">{title}</h3>
+                <p className="text-sm opacity-80">{desc}</p>
+              </div>
+            ))}
           </div>
         </div>
 
-        <div className="mt-16 text-center">
-          <h2 className="text-3xl font-bold mb-8 text-foreground">
-            Ready to Start Your Quest?
-          </h2>
-          <p className="text-xl text-muted-foreground mb-8 max-w-2xl mx-auto">
-            Join thousands of users building the future of apps through gaming
-            and innovation.
-          </p>
-          <Link href="/signin">
-            <Button size="lg" className="px-8">
-              Get Started
-            </Button>
-          </Link>
-        </div>
       </div>
-    </div>
+    </PageLayout>
   );
-};
-
-export default HomePage;
+}

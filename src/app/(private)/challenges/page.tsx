@@ -2,21 +2,15 @@
 
 import React, { useState } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
-import { Button } from "@/src/components/ui/button";
-import { Input } from "@/src/components/ui/input";
-import { Label } from "@/src/components/ui/label";
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "@/src/components/ui/card";
-import { Badge } from "@/src/components/ui/badge";
-import { Skeleton } from "@/src/components/ui/skeleton";
 import { toast } from "sonner";
 import { authClient } from "@/src/lib/auth-client";
 import { fetchUserTeam } from "@/src/services/FetchUserTeam";
+import { PageLayout } from "@/src/components/layout/PageLayout";
+import { Input } from "@/src/components/ui/input";
+import { Button } from "@/src/components/ui/button";
+import { Badge } from "@/src/components/ui/badge";
+import { Separator } from "@/src/components/ui/separator";
+import { ChevronDown, ChevronUp } from "lucide-react";
 
 interface Question {
   id: string;
@@ -33,24 +27,29 @@ interface Question {
 
 const ChallengesPage = () => {
   const { data: session } = authClient.useSession();
+  const queryClient = useQueryClient();
+
   const { data: userTeam } = useQuery({
     queryKey: ["user-team"],
     queryFn: fetchUserTeam,
     enabled: !!session?.user,
   });
 
-  const { data: questions, isLoading } = useQuery({
+  const { data: questions = [], isLoading } = useQuery({
     queryKey: ["questions"],
     queryFn: async (): Promise<Question[]> => {
       const response = await fetch("/api/questions");
-      if (!response.ok) throw new Error("Failed to fetch questions");
+
+      if (!response.ok) {
+        throw new Error("Failed to fetch questions");
+      }
+
       const data = await response.json();
-      return data.questions;
+
+      return Array.isArray(data?.questions) ? data.questions : [];
     },
     enabled: !!userTeam,
   });
-
-  const queryClient = useQueryClient();
 
   const submitMutation = useMutation({
     mutationFn: async ({
@@ -60,213 +59,343 @@ const ChallengesPage = () => {
       questionId: string;
       answer: string;
     }) => {
-      const response = await fetch("/api/questions/submit", {
+      const res = await fetch("/api/questions/submit", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ questionId, answer }),
       });
-      if (!response.ok) {
-        const error = await response.json();
-        throw new Error(error.error);
-      }
-      return response.json();
+      if (!res.ok) throw new Error((await res.json()).error);
+      return res.json();
     },
     onSuccess: (data, variables) => {
       queryClient.invalidateQueries({ queryKey: ["questions"] });
       queryClient.invalidateQueries({ queryKey: ["user-team"] });
-      queryClient.invalidateQueries({ queryKey: ["leaderboard"] });
-      toast.success("Correct answer! Points awarded.");
-      // Clear the answer input for the solved question
-      setAnswers((prev) => {
-        const updated = { ...prev };
-        delete updated[variables.questionId];
-        return updated;
-      });
+      toast.success(`Correct! +${data.points} points awarded!`);
+      // Close the accordion for the solved question
+      setExpandedQuestions((prev) =>
+        prev.filter((id) => id !== variables.questionId)
+      );
     },
-    onError: (error: Error) => {
-      toast.error(error.message);
-    },
+    onError: (err: Error) => toast.error(err.message),
   });
 
   const [answers, setAnswers] = useState<Record<string, string>>({});
+  const [expandedQuestions, setExpandedQuestions] = useState<string[]>([]);
 
-  const handleSubmit = (questionId: string) => {
-    const answer = answers[questionId]?.trim();
+  const handleAnswerChange = (questionId: string, answer: string) => {
+    setAnswers((prev) => ({ ...prev, [questionId]: answer }));
+  };
+
+  const handleSubmit = (question: Question) => {
+    const answer = answers[question.id]?.trim();
     if (!answer) {
       toast.error("Please enter an answer");
       return;
     }
-    submitMutation.mutate({ questionId, answer });
+    submitMutation.mutate({ questionId: question.id, answer });
   };
 
-  if (!session?.user) {
-    return (
-      <div className="container mx-auto py-8">
-        <Card>
-          <CardHeader>
-            <CardTitle>Access Denied</CardTitle>
-            <CardDescription>
-              Please sign in to view challenges.
-            </CardDescription>
-          </CardHeader>
-        </Card>
-      </div>
+  const toggleExpanded = (questionId: string) => {
+    setExpandedQuestions((prev) =>
+      prev.includes(questionId)
+        ? prev.filter((id) => id !== questionId)
+        : [...prev, questionId]
     );
-  }
+  };
 
-  if (!userTeam) {
+  if (isLoading) {
     return (
-      <div className="container mx-auto py-8">
-        <Card>
-          <CardHeader>
-            <CardTitle>No Team</CardTitle>
-            <CardDescription>
-              You must be part of a verified team to access challenges.
-            </CardDescription>
-          </CardHeader>
-        </Card>
-      </div>
+      <PageLayout watermark="CHALLENGES" sectionIndex="01">
+        <div className="flex items-center justify-center py-20">
+          <div className="text-muted-foreground">Loading challenges...</div>
+        </div>
+      </PageLayout>
     );
   }
 
   return (
-    <div className="container mx-auto py-8">
-      <div className="mb-8">
-        <h1 className="text-3xl font-bold">CTF Challenges</h1>
-        <p className="text-muted-foreground">
-          Solve challenges to earn points for your team!
-        </p>
-      </div>
+    <PageLayout watermark="CHALLENGES" sectionIndex="01">
+      <div className="space-y-10">
+        {/* ================= HEADER ================= */}
+        <div className="data-slab relative overflow-hidden">
+          <div className="absolute -right-6 -top-6 opacity-10">
+            <div className="w-32 h-32 bg-primary border-brutal rotate-12"></div>
+          </div>
 
-      {isLoading ? (
-        <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
-          {[...Array(6)].map((_, i) => (
-            <Card key={i}>
-              <CardHeader>
-                <Skeleton className="h-6 w-3/4" />
-                <Skeleton className="h-4 w-1/2" />
-              </CardHeader>
-              <CardContent>
-                <Skeleton className="h-20 w-full" />
-              </CardContent>
-            </Card>
-          ))}
-        </div>
-      ) : (
-        <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
-          {questions?.map((question) => (
-            <Card
-              key={question.id}
-              className={question.solved ? "border-chart-4" : ""}
-            >
-              <CardHeader>
-                <div className="flex items-center justify-between">
-                  <CardTitle className="text-lg">{question.title}</CardTitle>
-                  <Badge variant={question.solved ? "default" : "secondary"}>
-                    {question.solved ? "Solved" : "Unsolved"}
-                  </Badge>
+          <div className="system-label mb-3">ACTIVE COMPETITION</div>
+
+          <h1 className="text-4xl md:text-5xl font-bold uppercase tracking-tight mb-8">
+            FEATURE<span className="text-primary">QUEST</span>
+          </h1>
+
+          <div className="border-brutal bg-background p-6">
+            <div className="system-label mb-4">COMPETITION STATUS</div>
+            <div className="grid grid-cols-3 gap-6">
+              <div className="text-center">
+                <div className="font-mono text-3xl font-bold text-primary">
+                  {questions.length}
                 </div>
-                <CardDescription>
-                  <Badge variant="outline">{question.category}</Badge>
-                  <span className="ml-2">{question.points} points</span>
-                </CardDescription>
-              </CardHeader>
-              <CardContent className="space-y-4">
-                <p className="text-sm">{question.description}</p>
-                {question.objective && (
-                  <div>
-                    <p className="text-sm font-medium text-muted-foreground">
-                      Objective
-                    </p>
-                    <p className="text-sm">{question.objective}</p>
-                  </div>
-                )}
-                {question.notes && (
-                  <div>
-                    <p className="text-sm font-medium text-muted-foreground">
-                      Notes
-                    </p>
-                    <p className="text-sm">{question.notes}</p>
-                  </div>
-                )}
-                {question.resources && question.resources.length > 0 && (
-                  <div>
-                    <p className="text-sm font-medium text-muted-foreground">
-                      Resources
-                    </p>
-                    <div className="space-y-1">
-                      {question.resources.map((resource, index) => (
-                        <a
-                          key={index}
-                          href={resource}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          className="text-sm text-blue-600 hover:text-blue-800 underline block break-all"
-                          title={resource}
-                        >
-                          {resource.length > 50
-                            ? `${resource.substring(0, 47)}...`
-                            : resource}
-                        </a>
-                      ))}
-                    </div>
-                  </div>
-                )}
-                {question.hints && question.hints.length > 0 && (
-                  <div>
-                    <p className="text-sm font-medium text-muted-foreground">
-                      Hints
-                    </p>
-                    <div className="space-y-1">
-                      {question.hints.map((hint, index) => (
-                        <p key={index} className="text-sm">
-                          {index + 1}. {hint}
-                        </p>
-                      ))}
-                    </div>
-                  </div>
-                )}
-                {question.solved ? (
-                  <div className="bg-chart-4/10 dark:bg-chart-4/20 border border-chart-4/20 dark:border-chart-4/30 rounded-lg p-4 text-center">
-                    <p className="text-chart-4 font-semibold">
-                      ✓ Already Solved
-                    </p>
-                    <p className="text-sm text-chart-4/80 dark:text-chart-4/70 mt-1">
-                      Your team has earned {question.points} points from this
-                      challenge
-                    </p>
-                  </div>
-                ) : (
-                  <div className="space-y-2">
-                    <Label htmlFor={`answer-${question.id}`}>Your Answer</Label>
-                    <Input
-                      id={`answer-${question.id}`}
-                      value={answers[question.id] || ""}
-                      onChange={(e) =>
-                        setAnswers((prev) => ({
-                          ...prev,
-                          [question.id]: e.target.value,
-                        }))
-                      }
-                      placeholder="Enter your flag..."
-                    />
-                    <Button
-                      onClick={() => handleSubmit(question.id)}
-                      disabled={submitMutation.isPending}
-                      className="w-full"
-                    >
-                      {submitMutation.isPending
-                        ? "Submitting..."
-                        : "Submit Answer"}
-                    </Button>
-                  </div>
-                )}
-              </CardContent>
-            </Card>
-          ))}
+                <div className="system-label mt-2">TOTAL CHALLENGES</div>
+              </div>
+              <div className="text-center">
+                <div className="font-mono text-3xl font-bold text-success">
+                  {questions.filter((q) => q.solved).length}
+                </div>
+                <div className="system-label mt-2">SOLVED</div>
+              </div>
+              <div className="text-center">
+                <div className="font-mono text-3xl font-bold text-accent">
+                  {userTeam?.currentPoints ?? 0}
+                </div>
+                <div className="system-label mt-2">CURRENT POINTS</div>
+              </div>
+            </div>
+          </div>
         </div>
-      )}
-    </div>
+
+        {/* ================= CHALLENGES LIST ================= */}
+        <div>
+          <div className="border-brutal bg-foreground text-background px-6 py-4">
+            <h2 className="font-mono text-lg font-bold uppercase">
+              Available Challenges
+            </h2>
+          </div>
+
+          <div className="border-x-brutal border-b-brutal">
+            {questions.length > 0 ? (
+              questions.map((question, idx) => (
+                <div
+                  key={question.id}
+                  className={`border-b last:border-b-0 ${
+                    question.solved ? "bg-muted" : "bg-background"
+                  }`}
+                >
+                  <div className="p-6">
+                    <div className="flex items-start justify-between mb-4">
+                      <div className="flex items-center gap-4">
+                        <span className="w-10 h-8 flex items-center justify-center bg-secondary text-secondary-foreground font-mono text-sm border-brutal">
+                          {String(idx + 1).padStart(2, "0")}
+                        </span>
+
+                        <div>
+                          <h3 className="font-mono text-xl font-bold uppercase">
+                            {question.title}
+                          </h3>
+                          <div className="flex items-center gap-4 mt-2">
+                            <Badge variant="outline" className="border-brutal">
+                              {question.category}
+                            </Badge>
+                            <span className="font-mono text-sm">
+                              {question.points} POINTS
+                            </span>
+                          </div>
+                        </div>
+                      </div>
+
+                      <div className="flex items-center gap-4">
+                        {question.solved ? (
+                          <Badge className="border-brutal bg-success text-success-foreground">
+                            SOLVED
+                          </Badge>
+                        ) : (
+                          <Button
+                            className="border-brutal"
+                            onClick={() => toggleExpanded(question.id)}
+                          >
+                            {expandedQuestions.includes(question.id) ? (
+                              <>
+                                HIDE CHALLENGE
+                                <ChevronUp className="ml-2 h-4 w-4" />
+                              </>
+                            ) : (
+                              <>
+                                VIEW CHALLENGE
+                                <ChevronDown className="ml-2 h-4 w-4" />
+                              </>
+                            )}
+                          </Button>
+                        )}
+                      </div>
+                    </div>
+                  </div>
+
+                  {expandedQuestions.includes(question.id) && (
+                    <div className="p-6 border-brutal bg-muted">
+                      <div className="flex items-center gap-4 mb-6">
+                        <Badge variant="outline" className="border-brutal">
+                          {question.category}
+                        </Badge>
+                        <span className="font-mono font-bold">
+                          {question.points} POINTS
+                        </span>
+                      </div>
+
+                      <div className="space-y-6">
+                        <div>
+                          <div className="system-label mb-2">DESCRIPTION</div>
+                          <p className="text-sm leading-relaxed">
+                            {question.description}
+                          </p>
+                        </div>
+
+                        {question.objective && (
+                          <div>
+                            <div className="system-label mb-2">OBJECTIVE</div>
+                            <p className="text-sm leading-relaxed">
+                              {question.objective}
+                            </p>
+                          </div>
+                        )}
+
+                        {question.notes && (
+                          <div>
+                            <div className="system-label mb-2">NOTES</div>
+                            <p className="text-sm leading-relaxed">
+                              {question.notes}
+                            </p>
+                          </div>
+                        )}
+
+                        {question.resources &&
+                          question.resources.length > 0 && (
+                            <div>
+                              <div className="system-label mb-2">RESOURCES</div>
+                              <ul className="text-sm space-y-1">
+                                {question.resources.map((resource, i) => (
+                                  <li
+                                    key={i}
+                                    className="flex items-center gap-3 py-2"
+                                  >
+                                    <span className="w-2 h-2 bg-primary rounded-full flex-shrink-0"></span>
+                                    <a
+                                      href={resource}
+                                      target="_blank"
+                                      rel="noopener noreferrer"
+                                      className="text-primary hover:underline flex-1 truncate"
+                                    >
+                                      {resource}
+                                    </a>
+                                    <Button
+                                      size="sm"
+                                      variant="outline"
+                                      className="border-brutal flex-shrink-0"
+                                      onClick={() => {
+                                        const link =
+                                          document.createElement("a");
+                                        link.href = resource;
+                                        link.download =
+                                          resource.split("/").pop() ||
+                                          "download";
+                                        link.target = "_blank";
+                                        document.body.appendChild(link);
+                                        link.click();
+                                        document.body.removeChild(link);
+                                      }}
+                                    >
+                                      DOWNLOAD
+                                    </Button>
+                                  </li>
+                                ))}
+                              </ul>
+                            </div>
+                          )}
+
+                        <Separator />
+
+                        <div>
+                          <div className="system-label mb-3">SUBMIT ANSWER</div>
+                          <div className="flex gap-4">
+                            <Input
+                              placeholder="Enter your answer..."
+                              value={answers[question.id] || ""}
+                              onChange={(e) =>
+                                handleAnswerChange(question.id, e.target.value)
+                              }
+                              className="border-brutal flex-1"
+                              onKeyDown={(e) => {
+                                if (e.key === "Enter") {
+                                  handleSubmit(question);
+                                }
+                              }}
+                            />
+                            <Button
+                              onClick={() => handleSubmit(question)}
+                              disabled={
+                                submitMutation.isPending ||
+                                !answers[question.id]?.trim()
+                              }
+                              className="border-brutal"
+                            >
+                              {submitMutation.isPending
+                                ? "SUBMITTING..."
+                                : "SUBMIT"}
+                            </Button>
+                          </div>
+                        </div>
+
+                        {question.hints && question.hints.length > 0 && (
+                          <div>
+                            <Separator />
+                            <div>
+                              <div className="system-label mb-3">HINTS</div>
+                              <div className="space-y-2">
+                                {question.hints.map((hint, i) => (
+                                  <div
+                                    key={i}
+                                    className="p-3 border-brutal bg-muted"
+                                  >
+                                    <p className="text-sm">{hint}</p>
+                                  </div>
+                                ))}
+                              </div>
+                            </div>
+                          </div>
+                        )}
+                      </div>
+                    </div>
+                  )}
+                </div>
+              ))
+            ) : (
+              <div className="p-8 text-center text-muted-foreground">
+                No challenges available at this time.
+              </div>
+            )}
+          </div>
+        </div>
+
+        {/* ================= STATS SUMMARY ================= */}
+        <div className="grid grid-cols-4 border-brutal">
+          <div className="p-6 text-center border-r-brutal bg-muted">
+            <div className="font-mono text-4xl font-bold">
+              {questions.length}
+            </div>
+            <div className="system-label mt-2">TOTAL</div>
+          </div>
+
+          <div className="p-6 text-center border-r-brutal">
+            <div className="font-mono text-4xl font-bold text-success">
+              {questions.filter((q) => q.solved).length}
+            </div>
+            <div className="system-label mt-2">SOLVED</div>
+          </div>
+
+          <div className="p-6 text-center border-r-brutal">
+            <div className="font-mono text-4xl font-bold text-primary">
+              {questions.filter((q) => !q.solved).length}
+            </div>
+            <div className="system-label mt-2">REMAINING</div>
+          </div>
+
+          <div className="p-6 text-center">
+            <div className="font-mono text-4xl font-bold text-accent">
+              {userTeam?.pointsEarned ?? 0}
+            </div>
+            <div className="system-label mt-2">TOTAL EARNED</div>
+          </div>
+        </div>
+      </div>
+    </PageLayout>
   );
 };
 

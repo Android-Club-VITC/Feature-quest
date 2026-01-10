@@ -51,7 +51,11 @@ export const auth = betterAuth({
   plugins: [
     username(),
     admin({
-      adminUserIds: ["69595417cb4d43b7d9514a65", "695505fa2e31a93d2c16f33c"],
+      adminUserIds: [
+        "69595417cb4d43b7d9514a65",
+        "695505fa2e31a93d2c16f33c",
+        "695bf4cb8bf81ef379ec69bf",
+      ],
     }),
   ],
 });

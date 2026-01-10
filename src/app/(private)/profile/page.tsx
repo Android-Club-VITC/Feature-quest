@@ -1,14 +1,6 @@
 import { getSession } from "@/src/lib/auth-server";
-import {
-  Card,
-  CardContent,
-  CardHeader,
-  CardTitle,
-} from "@/src/components/ui/card";
-import Image from "next/image";
-import ProfilePage from "@/src/components/ProfilePage";
 
-import TeamManagement from "./TeamManagement";
+import ProfilePage from "@/src/components/ProfilePage";
 
 export default async function ProfilePageWrapper() {
   const session = await getSession();

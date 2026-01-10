@@ -194,7 +194,7 @@ const LeaderBoardPage = () => {
               <div className="system-label mb-2 text-secondary">
                 LIVE STANDINGS
               </div>
-              <h1 className="font-display text-4xl md:text-5xl font-bold uppercase tracking-tight">
+              <h1 className="font-bold text-4xl md:text-5xl uppercase tracking-tight">
                 Leaderboard
               </h1>
             </div>
@@ -222,7 +222,7 @@ const LeaderBoardPage = () => {
           </div>
 
           {/* Rows */}
-          <div>
+          <div >
             {(data ?? []).length > 0 ? (
               (data ?? []).map((entry) => (
                 <LeaderboardRow

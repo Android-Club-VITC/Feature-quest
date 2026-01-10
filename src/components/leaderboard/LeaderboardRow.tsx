@@ -50,7 +50,7 @@ export const LeaderboardRow = ({
         {String(rank).padStart(2, "0")}
       </div>
 
-      <div className="font-display font-semibold text-lg pl-4">
+      <div className="font-bold text-lg pl-4">
         {teamName}
         {isCurrentUser && (
           <span className="ml-3 stamp bg-tertiary text-tertiary-foreground text-[10px]">
