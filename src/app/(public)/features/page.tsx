@@ -90,12 +90,12 @@ export default function FeatureShopPage() {
 
         {/* TOKEN PANEL */}
         <div
-          className="p-10 text-right border-l-brutal"
-          style={{ backgroundColor: "#b6dff1" }}
+          className="p-10 text-right border-l-brutal bg-black"
+          style={{ backgroundColor: "#000000" }}
         >
-          <div className="system-label mb-2 text-black">CURRENT_BALANCE</div>
-          <div className="font-mono text-5xl font-bold text-black">
-            {team?.currentPoints ?? 0} TKNS
+          <div className="system-label mb-2 text-white">CURRENT_BALANCE</div>
+          <div className="font-mono text-5xl font-bold text-white">
+        {team?.currentPoints ?? 0} TKNS
           </div>
         </div>
       </div>
@@ -104,7 +104,7 @@ export default function FeatureShopPage() {
       <div className="space-y-4">
         <div
           className="border-brutal px-6 py-4"
-          style={{ backgroundColor: "#ff6b35" }}
+          style={{ backgroundColor: "#ff6b35", opacity: 0.9 }}
         >
           <h2 className="font-mono text-xl font-bold uppercase text-black">
             Advanced Features
@@ -117,7 +117,7 @@ export default function FeatureShopPage() {
       <div className="space-y-4">
         <div
           className="border-brutal px-6 py-4"
-          style={{ backgroundColor: "#ff6b35" }}
+          style={{ backgroundColor: "#ff6b35", opacity: 0.9 }}
         >
           <h2 className="font-mono text-xl font-bold uppercase text-black">
             Normal Features
