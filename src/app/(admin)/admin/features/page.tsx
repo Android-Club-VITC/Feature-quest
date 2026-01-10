@@ -72,6 +72,8 @@ export default function AdminFeaturesPage() {
   const [isCreateDialogOpen, setIsCreateDialogOpen] = useState(false);
   const [isAssignDialogOpen, setIsAssignDialogOpen] = useState(false);
   const [isDeleteDialogOpen, setIsDeleteDialogOpen] = useState(false);
+  const [isStartBiddingDialogOpen, setIsStartBiddingDialogOpen] =
+    useState(false);
   const [selectedFeature, setSelectedFeature] = useState<Feature | null>(null);
   const [featureToDelete, setFeatureToDelete] = useState<Feature | null>(null);
   const [newFeature, setNewFeature] = useState({
@@ -195,6 +197,28 @@ export default function AdminFeaturesPage() {
     },
   });
 
+  const updateStatusMutation = useMutation({
+    mutationFn: async (data: { id: string; status: string }) => {
+      const response = await fetch("/api/admin/features", {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(data),
+      });
+      if (!response.ok) {
+        const error = await response.json();
+        throw new Error(error.error);
+      }
+      return response.json();
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["admin-features"] });
+      toast.success("Feature status updated successfully!");
+    },
+    onError: (error: Error) => {
+      toast.error(error.message);
+    },
+  });
+
   const handleCreateFeature = () => {
     if (!newFeature.feature || !newFeature.initialPrice) {
       toast.error("Please fill in all required fields");
@@ -221,10 +245,56 @@ export default function AdminFeaturesPage() {
       toast.error("Please fill in all fields");
       return;
     }
+
+    const bidPoints = parseInt(assignData.bidPoints);
+    if (bidPoints <= 0) {
+      toast.error("Bid points must be positive");
+      return;
+    }
+
+    // Find selected team
+    const selectedTeam = teamsData?.teams?.find(
+      (team: Team) => team.id === assignData.teamId
+    );
+    if (!selectedTeam) {
+      toast.error("Selected team not found");
+      return;
+    }
+
+    if (selectedTeam.currentPoints < bidPoints) {
+      toast.error(
+        `Team "${selectedTeam.name}" has only ${selectedTeam.currentPoints} points, but ${bidPoints} are required.`
+      );
+      return;
+    }
+
     assignFeatureMutation.mutate({
       id: selectedFeature.id,
       owningTeam: assignData.teamId,
-      bidPoints: parseInt(assignData.bidPoints),
+      bidPoints: bidPoints,
+    });
+  };
+
+  const handleStartBidding = (feature: Feature) => {
+    setSelectedFeature(feature);
+    setIsStartBiddingDialogOpen(true);
+  };
+
+  const confirmStartBidding = () => {
+    if (selectedFeature) {
+      updateStatusMutation.mutate({
+        id: selectedFeature.id,
+        status: "bidding",
+      });
+      setIsStartBiddingDialogOpen(false);
+      setSelectedFeature(null);
+    }
+  };
+
+  const handleStopBidding = (feature: Feature) => {
+    updateStatusMutation.mutate({
+      id: feature.id,
+      status: "not_released",
     });
   };
 
@@ -379,10 +449,11 @@ export default function AdminFeaturesPage() {
         <Dialog open={isAssignDialogOpen} onOpenChange={setIsAssignDialogOpen}>
           <DialogContent className="sm:max-w-[600px]">
             <DialogHeader>
-              <DialogTitle>Assign Feature to Team</DialogTitle>
+              <DialogTitle>Assign Advanced Feature to Team</DialogTitle>
               <DialogDescription>
-                Assign &quot;{selectedFeature?.feature}&quot; to a team and
-                deduct points.
+                Assign &quot;{selectedFeature?.feature}&quot; (Advanced) to a
+                team and deduct bid points. Ensure the team has sufficient
+                points.
               </DialogDescription>
             </DialogHeader>
             <div className="grid gap-4 py-4">
@@ -465,6 +536,33 @@ export default function AdminFeaturesPage() {
           </AlertDialogContent>
         </AlertDialog>
 
+        <AlertDialog
+          open={isStartBiddingDialogOpen}
+          onOpenChange={setIsStartBiddingDialogOpen}
+        >
+          <AlertDialogContent>
+            <AlertDialogHeader>
+              <AlertDialogTitle>Start Bidding?</AlertDialogTitle>
+              <AlertDialogDescription>
+                Are you sure you want to start bidding for &quot;
+                {selectedFeature?.feature}&quot;? This will change the status to
+                &quot;Bidding&quot; and allow teams to bid on it.
+              </AlertDialogDescription>
+            </AlertDialogHeader>
+            <AlertDialogFooter>
+              <AlertDialogCancel>Cancel</AlertDialogCancel>
+              <AlertDialogAction
+                onClick={confirmStartBidding}
+                disabled={updateStatusMutation.isPending}
+              >
+                {updateStatusMutation.isPending
+                  ? "Starting..."
+                  : "Start Bidding"}
+              </AlertDialogAction>
+            </AlertDialogFooter>
+          </AlertDialogContent>
+        </AlertDialog>
+
         <Card>
           <CardHeader>
             <CardTitle>Features</CardTitle>
@@ -526,17 +624,41 @@ export default function AdminFeaturesPage() {
                       </TableCell>
                       <TableCell>
                         <div className="flex gap-2">
-                          <Button
-                            size="sm"
-                            variant="outline"
-                            onClick={() => {
-                              setSelectedFeature(feature);
-                              setIsAssignDialogOpen(true);
-                            }}
-                            disabled={feature.status === "owned"}
-                          >
-                            Assign
-                          </Button>
+                          {feature.type === "advanced" &&
+                            feature.status === "not_released" && (
+                              <Button
+                                size="sm"
+                                variant="secondary"
+                                onClick={() => handleStartBidding(feature)}
+                                disabled={updateStatusMutation.isPending}
+                              >
+                                Start Bidding
+                              </Button>
+                            )}
+                          {feature.type === "advanced" &&
+                            feature.status === "bidding" && (
+                              <Button
+                                size="sm"
+                                variant="outline"
+                                onClick={() => handleStopBidding(feature)}
+                                disabled={updateStatusMutation.isPending}
+                              >
+                                Stop Bidding
+                              </Button>
+                            )}
+                          {feature.type === "advanced" &&
+                            feature.status !== "owned" && (
+                              <Button
+                                size="sm"
+                                variant="outline"
+                                onClick={() => {
+                                  setSelectedFeature(feature);
+                                  setIsAssignDialogOpen(true);
+                                }}
+                              >
+                                Assign
+                              </Button>
+                            )}
                           <Button
                             size="sm"
                             variant="destructive"

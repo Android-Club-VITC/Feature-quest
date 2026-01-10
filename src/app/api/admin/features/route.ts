@@ -170,6 +170,14 @@ export async function PUT(request: Request) {
     const featuresCollection = db.collection("features");
     const teamsCollection = db.collection("teams");
 
+    // First, check if the feature exists
+    const feature = await featuresCollection.findOne({
+      _id: new ObjectId(id),
+    });
+    if (!feature) {
+      return NextResponse.json({ error: "Feature not found" }, { status: 404 });
+    }
+
     const updateData: {
       updatedAt: Date;
       status?: "bidding" | "owned" | "not_released";
@@ -184,10 +192,28 @@ export async function PUT(request: Request) {
       if (!validStatuses.includes(status)) {
         return NextResponse.json({ error: "Invalid status" }, { status: 400 });
       }
+      // Check if status is valid for the feature type
+      if (status === "bidding" || status === "owned") {
+        if (feature.type !== "advanced") {
+          return NextResponse.json(
+            {
+              error: `Status "${status}" is only allowed for advanced features`,
+            },
+            { status: 400 }
+          );
+        }
+      }
       updateData.status = status;
     }
 
     if (owningTeam) {
+      if (feature.type !== "advanced") {
+        return NextResponse.json(
+          { error: "Only advanced features can be assigned by admin" },
+          { status: 400 }
+        );
+      }
+
       // Assign to team
       const team = await teamsCollection.findOne({
         _id: new ObjectId(owningTeam),
@@ -206,7 +232,9 @@ export async function PUT(request: Request) {
       // Check if team has enough points
       if (team.currentPoints < bidPoints) {
         return NextResponse.json(
-          { error: "Team does not have enough points" },
+          {
+            error: `Team "${team.name}" has ${team.currentPoints} points, but ${bidPoints} are required.`,
+          },
           { status: 400 }
         );
       }
