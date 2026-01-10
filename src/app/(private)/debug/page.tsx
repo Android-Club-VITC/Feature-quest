@@ -3,15 +3,7 @@
 import React from "react";
 import Link from "next/link";
 import { useQuery } from "@tanstack/react-query";
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "@/src/components/ui/card";
-import { Badge } from "@/src/components/ui/badge";
-import { Skeleton } from "@/src/components/ui/skeleton";
+import { PageLayout } from "@/src/components/layout/PageLayout";
 
 interface DebugChallenge {
   id: string;
@@ -26,109 +18,93 @@ interface DebugChallenge {
 }
 
 const DebugPage = () => {
-  const {
-    data: debugChallenges,
-    isLoading,
-    error,
-  } = useQuery({
+  const { data: debugChallenges = [], isLoading, error } = useQuery({
     queryKey: ["debug-challenges"],
     queryFn: async (): Promise<DebugChallenge[]> => {
       const response = await fetch("/api/debug-challenges");
       if (!response.ok) throw new Error("Failed to fetch debug challenges");
       const data = await response.json();
-      return data.debugChallenges;
+      return data.debugChallenges ?? [];
     },
   });
 
-  if (isLoading) {
-    return (
-      <div className="container mx-auto py-8">
-        <h1 className="text-3xl font-bold mb-8">Debug Challenges</h1>
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-          {[...Array(6)].map((_, i) => (
-            <Card key={i}>
-              <CardHeader>
-                <Skeleton className="h-6 w-3/4" />
-                <Skeleton className="h-4 w-1/2" />
-              </CardHeader>
-              <CardContent>
-                <Skeleton className="h-4 w-full mb-2" />
-                <Skeleton className="h-4 w-2/3" />
-              </CardContent>
-            </Card>
+  return (
+    <PageLayout watermark="DEBUG" sectionIndex="03">
+      <div className="space-y-10">
+
+        {/* HEADER SLAB */}
+        <div className="data-slab">
+          <div className="system-label mb-2">ACTIVE MODULE</div>
+          <h1 className="text-4xl font-bold uppercase tracking-tight">
+            DEBUG<span className="text-primary">CHALLENGES</span>
+          </h1>
+        </div>
+
+        {/* STATUS BAR */}
+        <div className="border-brutal bg-[#ff6b35] text-black px-6 py-4 flex items-center justify-between">
+          <h2 className="font-mono text-xl font-bold uppercase tracking-wide">
+            Available Debug Tasks
+          </h2>
+          <Link href="/challenges" className="inline-block mt-4">
+            <button className="font-mono font-bold uppercase tracking-wide bg-black text-[#ff6b35] px-6 py-2 border-brutal hover:bg-secondary transition">
+              Normal Challenges
+            </button>
+          </Link>
+        </div>
+
+        {/* CONTENT */}
+        <div className="border-x-brutal border-b-brutal">
+
+          {isLoading && (
+            <div className="p-12 text-center font-mono text-muted-foreground">
+              LOADING MODULES...
+            </div>
+          )}
+
+          {error && (
+            <div className="p-12 text-center font-mono text-red-500">
+              SYSTEM ERROR — FAILED TO LOAD
+            </div>
+          )}
+
+          {!isLoading && debugChallenges.length === 0 && (
+            <div className="p-12 text-center font-mono text-muted-foreground">
+              NO DEBUG TASKS AVAILABLE
+            </div>
+          )}
+
+          {debugChallenges.map((challenge, i) => (
+            <Link key={challenge.id} href={`/debug/${challenge.id}`}>
+              <div className="flex items-center justify-between px-6 py-5 border-b hover:bg-secondary/40 transition cursor-pointer">
+
+                <div className="flex items-center gap-5">
+                  <span className="section-index w-8 bg-tertiary text-black text-center border-brutal">
+                    {String(i + 1).padStart(2, "0")}
+                  </span>
+
+                  <div>
+                    <p className="font-mono font-semibold uppercase">
+                      {challenge.title}
+                    </p>
+                    <span className="text-xs text-muted-foreground">
+                      {challenge.language} • {challenge.points} POINTS
+                    </span>
+                  </div>
+                </div>
+
+                <div className="flex items-center gap-4">
+                  <span className="token-block">{challenge.solvedBy.length}</span>
+                  <span className="stamp bg-secondary text-black border-brutal">
+                    SOLVED BY
+                  </span>
+                </div>
+
+              </div>
+            </Link>
           ))}
         </div>
       </div>
-    );
-  }
-
-  if (error) {
-    return (
-      <div className="container mx-auto py-8">
-        <h1 className="text-3xl font-bold mb-8">Debug Challenges</h1>
-        <div className="text-center text-red-500">
-          Failed to load debug challenges. Please try again later.
-        </div>
-      </div>
-    );
-  }
-
-  return (
-    <div className="container mx-auto py-8">
-      <h1 className="text-3xl font-bold mb-8">Debug Challenges</h1>
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-        {debugChallenges?.map((challenge) => (
-          <Link key={challenge.id} href={`/debug/${challenge.id}`}>
-            <Card className="hover:shadow-lg transition-shadow cursor-pointer">
-              <CardHeader>
-                <div className="flex justify-between items-start">
-                  <div>
-                    <CardTitle className="text-xl">{challenge.title}</CardTitle>
-                    <CardDescription className="mt-1">
-                      {challenge.description}
-                    </CardDescription>
-                  </div>
-                  <Badge variant="secondary">{challenge.language}</Badge>
-                </div>
-              </CardHeader>
-              <CardContent>
-                <div className="space-y-3">
-                  <div className="flex justify-between items-center">
-                    <span className="text-sm font-medium">Points:</span>
-                    <Badge variant="outline">{challenge.points}</Badge>
-                  </div>
-                  <div className="flex justify-between items-center">
-                    <span className="text-sm font-medium">Solved by:</span>
-                    <span className="text-sm text-muted-foreground">
-                      {challenge.solvedBy.length} teams
-                    </span>
-                  </div>
-                  <div className="pt-2">
-                    <h4 className="text-sm font-medium mb-2">Sample Input:</h4>
-                    <pre className="text-xs bg-muted p-2 rounded overflow-x-auto">
-                      {challenge.sampleInput}
-                    </pre>
-                  </div>
-                  <div>
-                    <h4 className="text-sm font-medium mb-2">
-                      Expected Output:
-                    </h4>
-                    <pre className="text-xs bg-muted p-2 rounded overflow-x-auto">
-                      {challenge.sampleOutput}
-                    </pre>
-                  </div>
-                </div>
-              </CardContent>
-            </Card>
-          </Link>
-        ))}
-      </div>
-      {debugChallenges?.length === 0 && (
-        <div className="text-center py-12 text-muted-foreground">
-          <p>No debug challenges available yet.</p>
-        </div>
-      )}
-    </div>
+    </PageLayout>
   );
 };
 

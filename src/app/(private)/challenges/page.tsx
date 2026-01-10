@@ -147,7 +147,7 @@ const ChallengesPage = () => {
                 <div className="font-mono text-3xl font-bold text-accent">
                   {userTeam?.currentPoints ?? 0}
                 </div>
-                <div className="system-label mt-2">CURRENT POINTS</div>
+                <div className="system-label mt-2">CURRENT TOKENS</div>
               </div>
             </div>
           </div>
@@ -155,10 +155,16 @@ const ChallengesPage = () => {
 
         {/* ================= CHALLENGES LIST ================= */}
         <div>
-          <div className="border-brutal bg-foreground text-background px-6 py-4">
+          <div className="border-brutal bg-foreground text-background px-6 py-4 flex items-center justify-between">
             <h2 className="font-mono text-lg font-bold uppercase">
               Available Challenges
             </h2>
+            <Button
+              className="border-brutal bg-amber-50 font-black text-black hover:bg-amber-100"
+              onClick={() => window.location.href = '/debug'}
+            >
+              Debug Challenges
+            </Button>
           </div>
 
           <div className="border-x-brutal border-b-brutal">
