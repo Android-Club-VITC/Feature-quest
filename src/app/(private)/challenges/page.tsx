@@ -86,21 +86,21 @@ const ChallengesPage = () => {
         </div>
 
         {questions?.map((q, i) => (
-          <div
+            <div
             key={q.id}
             className={`flex items-center justify-between px-6 py-4 border-t ${q.solved ? "bg-secondary/40" : "bg-background"
               }`}
-          >
+            >
             <div className="flex items-center gap-4">
-              <span className="section-index w-8 bg-tertiary text-background text-center">
-                {String(i + 1).padStart(2, "0")}
+              <span className="section-index w-8 bg-tertiary text-black text-center">
+              {String(i + 1).padStart(2, "0")}
               </span>
 
               <div>
-                <p className="font-mono font-semibold">{q.title}</p>
-                <span className="text-xs text-muted-foreground">
-                  {q.category}
-                </span>
+              <p className="font-mono font-semibold">{q.title}</p>
+              <span className="text-xs text-muted-foreground">
+                {q.category}
+              </span>
               </div>
             </div>
 
@@ -108,24 +108,24 @@ const ChallengesPage = () => {
               <span className="token-block">{q.points}</span>
 
               {q.solved ? (
-                <span className="stamp bg-success text-success-foreground">
-                  SOLVED
-                </span>
+              <span className="stamp bg-success text-success-foreground">
+                SOLVED
+              </span>
               ) : (
-                <button
-                  className="btn-secondary"
-                  onClick={() =>
-                    submitMutation.mutate({
-                      questionId: q.id,
-                      answer: answers[q.id],
-                    })
-                  }
-                >
-                  SUBMIT
-                </button>
+              <button
+                className="btn-secondary"
+                onClick={() =>
+                submitMutation.mutate({
+                  questionId: q.id,
+                  answer: answers[q.id],
+                })
+                }
+              >
+                SUBMIT
+              </button>
               )}
             </div>
-          </div>
+            </div>
         ))}
       </div>
 

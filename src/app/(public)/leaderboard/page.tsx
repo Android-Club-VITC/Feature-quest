@@ -199,9 +199,9 @@ const LeaderBoardPage = () => {
               </h1>
             </div>
           </div>
-          <div className="font-mono text-sm text-muted-foreground bg-surface-sunken px-3 py-2 border-brutal">
+            <div className="font-mono text-sm text-muted-foreground bg-blue-200/70 px-3 py-2 border-brutal">
             UPDATED: {new Date().toLocaleTimeString("en-US", { hour12: false })}
-          </div>
+            </div>
         </div>
 
         {/* Leaderboard Table */}

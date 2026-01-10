@@ -1,186 +1,130 @@
 "use client";
 
-import React from "react";
-import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from "@/src/components/ui/table";
-import {
-  AlertDialog,
-  AlertDialogAction,
-  AlertDialogCancel,
-  AlertDialogContent,
-  AlertDialogDescription,
-  AlertDialogFooter,
-  AlertDialogHeader,
-  AlertDialogTitle,
-} from "@/src/components/ui/alert-dialog";
-import { Skeleton } from "@/src/components/ui/skeleton";
-import { toast } from "sonner";
+import { useQuery } from "@tanstack/react-query";
 import { fetchUserTeam } from "@/src/services/FetchUserTeam";
 
 interface Feature {
   id: string;
   feature: string;
   type: "advanced" | "normal";
-  owningTeam: string | null;
   initialPrice: number;
-  biddedPrice?: number;
-  status: "bidding" | "owned" | "not_released" | "available" | "purchased";
-  createdAt: string;
+  status: "available" | "locked";
 }
 
-export default function PublicFeaturesPage() {
-  const queryClient = useQueryClient();
-
-  const { data: featuresData, isLoading } = useQuery({
-    queryKey: ["public-features"],
-    queryFn: async () => {
-      const res = await fetch("/api/features");
-      return res.json();
-    },
-  });
-
-  const { data: teamData } = useQuery({
+export default function FeatureShopPage() {
+  const { data: team } = useQuery({
     queryKey: ["user-team"],
     queryFn: fetchUserTeam,
   });
 
-  const [featureToBuy, setFeatureToBuy] = React.useState<Feature | null>(null);
-
-  const buyFeatureMutation = useMutation({
-    mutationFn: async (id: string) => {
-      const res = await fetch("/api/features", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ featureId: id }),
-      });
-      return res.json();
-    },
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["public-features"] });
-      queryClient.invalidateQueries({ queryKey: ["user-team"] });
-      toast.success("Feature purchased");
+  const { data: features } = useQuery({
+    queryKey: ["shop-features"],
+    queryFn: async () => {
+      const res = await fetch("/api/features");
+      const data = await res.json();
+      return data.features as Feature[];
     },
   });
 
-  const advanced = featuresData?.features?.filter((f: Feature) => f.type === "advanced") || [];
-  const normal = featuresData?.features?.filter((f: Feature) => f.type === "normal") || [];
+  const advanced = features?.filter(f => f.type === "advanced") ?? [];
+  const normal = features?.filter(f => f.type === "normal") ?? [];
+
+  const renderGrid = (list: Feature[]) => (
+    <div className="grid md:grid-cols-2 gap-6">
+      {list.map((feature) => {
+        const affordable = team && team.currentPoints >= feature.initialPrice;
+        const locked = feature.status === "locked";
+
+        return (
+          <div
+            key={feature.id}
+            className={`border-brutal p-8 relative ${locked ? "bg-background" : "bg-secondary"}`}
+          >
+            <div className="absolute top-4 left-4 system-label">
+              {locked ? "SYSTEM_LOCKED" : "AVAILABLE_NOW"}
+            </div>
+
+            <h3 className="mt-8 mb-10 text-2xl font-bold uppercase">
+              {feature.feature}
+            </h3>
+
+            <div className="flex items-end justify-between">
+              <div className="font-mono text-xl">
+                {feature.initialPrice} TKNS
+              </div>
+
+              {locked ? (
+                <span className="px-6 py-2 border-brutal bg-muted text-muted-foreground font-mono">
+                  LOCKED
+                </span>
+              ) : affordable ? (
+                <button className="btn-primary">PURCHASE</button>
+              ) : (
+                <span className="px-6 py-2 border-brutal bg-muted text-muted-foreground font-mono">
+                  INSUFFICIENT
+                </span>
+              )}
+            </div>
+
+            {locked && (
+              <div className="absolute top-4 right-4 rotate-6 border-brutal bg-muted px-3 py-1 font-mono text-xs">
+                RESTRICTED
+              </div>
+            )}
+          </div>
+        );
+      })}
+    </div>
+  );
 
   return (
-    <div className="max-w-7xl mx-auto px-4 py-10 space-y-12">
+    <div className="max-w-7xl mx-auto px-6 py-10 space-y-12">
 
-      {/* Header */}
-      <div className="space-y-2 text-center">
-        <h1 className="text-4xl font-bold uppercase tracking-tight">Features</h1>
-        <p className="system-label text-base">Explore & unlock powerful upgrades</p>
+      {/* HEADER */}
+      <div className="grid grid-cols-[1fr_320px] border-brutal">
+        <div className="p-10">
+          <h1 className="text-5xl font-bold uppercase tracking-tight text-black">
+            FEATURE_SHOP
+          </h1>
+        </div>
+
+        {/* TOKEN PANEL */}
+        <div
+          className="p-10 text-right border-l-brutal"
+          style={{ backgroundColor: "#b6dff1" }}
+        >
+          <div className="system-label mb-2 text-black">CURRENT_BALANCE</div>
+          <div className="font-mono text-5xl font-bold text-black">
+            {team?.currentPoints ?? 0} TKNS
+          </div>
+        </div>
       </div>
 
-      {/* Advanced */}
-      <section className="border-brutal bg-background">
-        <div className="border-b-brutal bg-foreground text-background px-6 py-5">
-          <h2 className="font-mono text-xl uppercase">Advanced Features</h2>
-          <p className="text-sm opacity-80">Assigned through bidding & admin control</p>
+      {/* ADVANCED FEATURES */}
+      <div className="space-y-4">
+        <div
+          className="border-brutal px-6 py-4"
+          style={{ backgroundColor: "#ff6b35" }}
+        >
+          <h2 className="font-mono text-xl font-bold uppercase text-black">
+            Advanced Features
+          </h2>
         </div>
+        {renderGrid(advanced)}
+      </div>
 
-        <div className="p-6">
-          {isLoading ? (
-            <Skeleton className="h-32 w-full" />
-          ) : (
-            <Table className="border-brutal">
-              <TableHeader>
-                <TableRow className="border-b-brutal bg-surface-sunken">
-                  <TableHead>Feature</TableHead>
-                  <TableHead>Price</TableHead>
-                  <TableHead>Bidded</TableHead>
-                  <TableHead>Status</TableHead>
-                  <TableHead>Owner</TableHead>
-                  <TableHead>Created</TableHead>
-                </TableRow>
-              </TableHeader>
-              <TableBody>
-                {advanced.map((f: Feature) => (
-                  <TableRow key={f.id} className="border-b-brutal hover:bg-secondary/30">
-                    <TableCell>{f.feature}</TableCell>
-                    <TableCell>{f.initialPrice} pts</TableCell>
-                    <TableCell>{f.biddedPrice ?? "-"}</TableCell>
-                    <TableCell>{f.status}</TableCell>
-                    <TableCell>{f.owningTeam ?? "-"}</TableCell>
-                    <TableCell>{new Date(f.createdAt).toLocaleDateString()}</TableCell>
-                  </TableRow>
-                ))}
-              </TableBody>
-            </Table>
-          )}
+      {/* NORMAL FEATURES */}
+      <div className="space-y-4">
+        <div
+          className="border-brutal px-6 py-4"
+          style={{ backgroundColor: "#ff6b35" }}
+        >
+          <h2 className="font-mono text-xl font-bold uppercase text-black">
+            Normal Features
+          </h2>
         </div>
-      </section>
-
-      {/* Normal */}
-      <section className="border-brutal bg-background">
-        <div className="border-b-brutal bg-foreground text-background px-6 py-5">
-          <h2 className="font-mono text-xl uppercase">Normal Features</h2>
-          <p className="text-sm opacity-80">Direct purchase with points</p>
-        </div>
-
-        <div className="p-6">
-          <Table className="border-brutal">
-            <TableHeader>
-              <TableRow className="border-b-brutal bg-surface-sunken">
-                <TableHead>Feature</TableHead>
-                <TableHead>Price</TableHead>
-                <TableHead>Status</TableHead>
-                <TableHead>Owner</TableHead>
-                <TableHead>Created</TableHead>
-                <TableHead>Action</TableHead>
-              </TableRow>
-            </TableHeader>
-            <TableBody>
-              {normal.map((f: Feature) => (
-                <TableRow key={f.id} className="border-b-brutal hover:bg-secondary/30">
-                  <TableCell>{f.feature}</TableCell>
-                  <TableCell>{f.initialPrice} pts</TableCell>
-                  <TableCell>{f.status}</TableCell>
-                  <TableCell>{f.owningTeam ?? "-"}</TableCell>
-                  <TableCell>{new Date(f.createdAt).toLocaleDateString()}</TableCell>
-                  <TableCell>
-                    {f.status === "available" && teamData?.currentPoints >= f.initialPrice && (
-                      <button
-                        className="btn-secondary text-sm px-4 py-2"
-                        onClick={() => setFeatureToBuy(f)}
-                      >
-                        Buy
-                      </button>
-                    )}
-                  </TableCell>
-                </TableRow>
-              ))}
-            </TableBody>
-          </Table>
-        </div>
-      </section>
-
-      {/* Buy Dialog */}
-      <AlertDialog open={!!featureToBuy} onOpenChange={() => setFeatureToBuy(null)}>
-        <AlertDialogContent>
-          <AlertDialogHeader>
-            <AlertDialogTitle>Confirm Purchase</AlertDialogTitle>
-            <AlertDialogDescription>
-              Buy "{featureToBuy?.feature}" for {featureToBuy?.initialPrice} points?
-            </AlertDialogDescription>
-          </AlertDialogHeader>
-          <AlertDialogFooter>
-            <AlertDialogCancel>Cancel</AlertDialogCancel>
-            <AlertDialogAction onClick={() => buyFeatureMutation.mutate(featureToBuy!.id)}>
-              Confirm
-            </AlertDialogAction>
-          </AlertDialogFooter>
-        </AlertDialogContent>
-      </AlertDialog>
+        {renderGrid(normal)}
+      </div>
 
     </div>
   );
