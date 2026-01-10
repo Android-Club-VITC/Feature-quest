@@ -166,6 +166,7 @@ const Navbar = () => {
 
             {/* Auth Action */}
             {!isPending &&
+              session !== undefined &&
               (session ? (
                 <button
                   onClick={handleSignOut}
