@@ -83,7 +83,7 @@ const DebugPage = () => {
                   </span>
 
                   <div>
-                    <p className="font-mono font-semibold uppercase">
+                    <p className="font-mono font-semibold uppercase text-2xl">
                       {challenge.title}
                     </p>
                     <span className="text-xs text-muted-foreground">
