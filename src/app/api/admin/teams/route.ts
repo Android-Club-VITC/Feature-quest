@@ -49,6 +49,9 @@ export async function GET() {
           solvedQuestions: (team.solvedQuestions || []).map(
             (id: mongoose.Types.ObjectId) => id.toString()
           ),
+          solvedDebugChallenges: (team.solvedDebugChallenges || []).map(
+            (id: mongoose.Types.ObjectId) => id.toString()
+          ),
           isVerified: team.isVerified || false,
           joinCode: team.joinCode,
           createdAt: team.createdAt,

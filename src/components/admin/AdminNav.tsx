@@ -58,6 +58,12 @@ const AdminNav: React.FC<AdminNavProps> = ({
           <Link href="/admin/questions">Questions</Link>
         </Button>
         <Button
+          variant={isActive("/admin/debug-challenges") ? "default" : "outline"}
+          asChild
+        >
+          <Link href="/admin/debug-challenges">Debug Challenges</Link>
+        </Button>
+        <Button
           variant={isActive("/admin/features") ? "default" : "outline"}
           asChild
         >
@@ -103,6 +109,16 @@ const AdminNav: React.FC<AdminNavProps> = ({
               onClick={() => setIsMenuOpen(false)}
             >
               <Link href="/admin/questions">Questions</Link>
+            </Button>
+            <Button
+              variant={
+                isActive("/admin/debug-challenges") ? "default" : "outline"
+              }
+              asChild
+              className="justify-start"
+              onClick={() => setIsMenuOpen(false)}
+            >
+              <Link href="/admin/debug-challenges">Debug Challenges</Link>
             </Button>
             <Button
               variant={isActive("/admin/features") ? "default" : "outline"}
