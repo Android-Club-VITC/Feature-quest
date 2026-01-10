@@ -11,6 +11,7 @@ import { cn } from "@/src/lib/utils";
 import { authClient } from "@/src/lib/auth-client";
 import { QuestLogo } from "./QuestLogo";
 import { TrophyIcon } from "./TrophyIcon";
+import Navbar from "../Navbar";
 
 const GoogleIcon = ({ size = 24 }) => (
   <svg width={size} height={size} viewBox="0 0 24 24" fill="none">
@@ -95,7 +96,7 @@ export function LoginForm({
           color: #fff;
           border: 3px solid #000;
           padding: 1rem 2rem;
-          font-family: 'Impact', 'Arial Black', sans-serif;
+          font-family:'Courier New', monospace;
           font-weight: 700;
           font-size: 1rem;
           letter-spacing: 0.05em;
@@ -181,35 +182,7 @@ export function LoginForm({
         />
       </div>
 
-      {/* Header */}
-      <div
-        className="border-b-brutal p-4 bg-background relative z-10"
-        style={{ padding: "1rem", zIndex: 10 }}
-      >
-        <a
-          href="/login"
-          className="flex items-center gap-3"
-          style={{
-            display: "flex",
-            alignItems: "center",
-            gap: "0.75rem",
-            textDecoration: "none",
-            color: "inherit",
-          }}
-        >
-          <QuestLogo size={36} />
-          <span
-            className="font-display font-bold text-xl tracking-tight"
-            style={{
-              fontWeight: "bold",
-              fontSize: "1.25rem",
-              letterSpacing: "-0.025em",
-            }}
-          >
-            FEATURE<span className="text-primary">QUEST</span>
-          </span>
-        </a>
-      </div>
+      <Navbar />
 
       {/* Main Content */}
       <div className="flex-1 flex items-center justify-center p-8 relative z-10">
@@ -222,7 +195,7 @@ export function LoginForm({
             <div className="system-label text-secondary mb-2">
               NEW PARTICIPANT
             </div>
-            <h1 className="font-display text-4xl font-bold uppercase tracking-tight">
+            <h1 className="font-stretch-ultra-condensed text-4xl uppercase tracking-tight">
               Register
             </h1>
           </div>
@@ -237,7 +210,7 @@ export function LoginForm({
               style={{ textAlign: "center" }}
             >
               <h2
-                className="font-display text-2xl font-bold uppercase tracking-tight"
+                className="font-mono text-2xl uppercase"
                 style={{
                   fontSize: "1.5rem",
                   fontWeight: "bold",
@@ -296,21 +269,7 @@ export function LoginForm({
             </div>
           </div>
 
-          {/* Login Link */}
-          <div className="text-center" style={{ textAlign: "center" }}>
-            <a
-              href="/login"
-              className="font-mono text-sm text-muted-foreground hover:text-primary transition-colors"
-              style={{
-                fontSize: "0.875rem",
-                textDecoration: "none",
-                transition: "color 0.2s",
-              }}
-            >
-              ALREADY REGISTERED? → <span className="text-tertiary">LOGIN</span>
-            </a>
-          </div>
-
+        
           {/* Footer System Text */}
           <div
             className="border-dashed-brutal p-4 text-center bg-surface-sunken"

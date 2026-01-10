@@ -14,9 +14,12 @@ export default async function PrivateLayout({
   }
 
   return (
-    <>
-      <Navbar />
-      {children}
-    </>
+    <div className="min-h-screen bg-background relative overflow-hidden">
+      {/* Foreground content */}
+      <div className="relative z-10">
+        <Navbar />
+        {children}
+      </div>
+    </div>
   );
 }

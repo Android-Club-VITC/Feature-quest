@@ -11,47 +11,90 @@ export default async function DashboardPage() {
   const user = session?.user;
 
   return (
-    <div className="container mx-auto p-4">
-      <h1 className="text-3xl font-bold mb-6">Dashboard</h1>
+    <div className="min-h-screen bg-background px-6 py-10 relative">
+
+      {/* Decorative background elements */}
+      <div className="fixed inset-0 overflow-hidden pointer-events-none">
+        <div className="absolute top-24 right-10 w-40 h-40 bg-primary/10 border-brutal -rotate-12" />
+        <div className="absolute bottom-24 left-20 w-32 h-32 bg-secondary/40 border-brutal rotate-6" />
+        <div className="absolute top-1/2 left-1/3 w-20 h-20 bg-accent/15 border-brutal rotate-12" />
+      </div>
+
+      {/* Section Divider */}
+      <div className="mb-10 pb-4 relative z-10">
+        <h1 className="text-4xl font-mono uppercase tracking-tight">
+          Dashboard
+        </h1>
+      </div>
+
       {user && (
-        <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
-          <Card>
-            <CardHeader>
-              <CardTitle>Welcome back, {user.name}!</CardTitle>
+        <div className="grid gap-8 md:grid-cols-2 lg:grid-cols-3 relative z-10">
+
+          {/* Welcome Card */}
+          <Card className="border-brutal bg-background relative">
+            <div className="absolute inset-0 bg-white/10 -z-10 translate-x-2 translate-y-2"></div>
+
+            <CardHeader className="border-b-brutal">
+              <CardTitle className="font-mono uppercase tracking-widest text-sm">
+                Welcome
+              </CardTitle>
             </CardHeader>
-            <CardContent>
-              <p>You are successfully logged in.</p>
+
+            <CardContent className="pt-5">
+              <p className="text-lg font-semibold">
+                Welcome back, {user.name}!
+              </p>
+              <p className="text-sm text-muted-foreground mt-1">
+                You are successfully logged in.
+              </p>
             </CardContent>
           </Card>
-          <Card>
-            <CardHeader>
-              <CardTitle>Account Status</CardTitle>
+
+          {/* Account Status */}
+          <Card className="border-brutal bg-background relative">
+            <div className="absolute inset-0 bg-white/10 -z-10 translate-x-2 translate-y-2"></div>
+
+            <CardHeader className="border-b-brutal">
+              <CardTitle className="font-mono uppercase tracking-widest text-sm">
+                Account Status
+              </CardTitle>
             </CardHeader>
-            <CardContent>
+
+            <CardContent className="space-y-3 pt-5 text-sm">
               <p>
-                <strong>Email:</strong> {user.email}
+                <span className="font-bold">Email:</span> {user.email}
               </p>
               <p>
-                <strong>Email Verified:</strong>{" "}
+                <span className="font-bold">Email Verified:</span>{" "}
                 {user.emailVerified ? "Yes" : "No"}
               </p>
             </CardContent>
           </Card>
-          <Card>
-            <CardHeader>
-              <CardTitle>Quick Actions</CardTitle>
+
+          {/* Quick Actions */}
+          <Card className="border-brutal bg-background relative">
+            <div className="absolute inset-0 bg-white/10 -z-10 translate-x-2 translate-y-2"></div>
+
+            <CardHeader className="border-b-brutal">
+              <CardTitle className="font-mono uppercase tracking-widest text-sm">
+                Quick Actions
+              </CardTitle>
             </CardHeader>
-            <CardContent>
-              <ul className="list-disc list-inside">
+
+            <CardContent className="pt-5">
+              <ul className="space-y-3 text-sm">
                 <li>
-                  <a href="/profile" className="text-primary hover:underline">
+                  <a
+                    href="/profile"
+                    className="underline decoration-2 underline-offset-4 hover:opacity-70"
+                  >
                     View Profile
                   </a>
                 </li>
                 <li>
                   <a
                     href="/auth/signout"
-                    className="text-primary hover:underline"
+                    className="underline decoration-2 underline-offset-4 hover:opacity-70"
                   >
                     Sign Out
                   </a>
@@ -59,6 +102,7 @@ export default async function DashboardPage() {
               </ul>
             </CardContent>
           </Card>
+
         </div>
       )}
     </div>
