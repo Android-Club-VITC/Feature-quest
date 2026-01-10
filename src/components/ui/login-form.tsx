@@ -1,15 +1,11 @@
 "use client";
 
 import { useState } from "react";
-import { ArrowLeft, GalleryVerticalEnd } from "lucide-react";
-import Link from "next/link";
+
 import { toast } from "sonner";
 
-import { Button } from "@/src/components/ui/button";
-import { FieldDescription, FieldGroup } from "@/src/components/ui/field";
-import { cn } from "@/src/lib/utils";
 import { authClient } from "@/src/lib/auth-client";
-import { QuestLogo } from "./QuestLogo";
+
 import { TrophyIcon } from "./TrophyIcon";
 import Navbar from "../Navbar";
 
@@ -44,7 +40,7 @@ export function LoginForm({
     await authClient.signIn.social(
       {
         provider: "google",
-        callbackURL: "/dashboard",
+        callbackURL: "/profile",
       },
       {
         onRequest: () => setLoading(true),
@@ -269,7 +265,6 @@ export function LoginForm({
             </div>
           </div>
 
-        
           {/* Footer System Text */}
           <div
             className="border-dashed-brutal p-4 text-center bg-surface-sunken"

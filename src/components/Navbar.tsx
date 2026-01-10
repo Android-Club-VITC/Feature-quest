@@ -10,8 +10,8 @@ import { QuestLogo } from "@/src/components/ui/QuestLogo";
 const navItems = [
   { path: "/challenges", label: "CHALLENGES" },
   { path: "/leaderboard", label: "LEADERBOARD" },
+  { path: "/features", label: "FEATURES" },
   { path: "/profile", label: "PROFILE" },
-  
 ];
 
 const Navbar = () => {
@@ -40,9 +40,11 @@ const Navbar = () => {
   };
 
   return (
-    <nav className="bg-background sticky top-0 z-50
+    <nav
+      className="bg-background sticky top-0 z-50
                 border-b-2 border-foreground
-                shadow-[0_2px_0_0_hsl(var(--foreground))]">
+                shadow-[0_2px_0_0_hsl(var(--foreground))]"
+    >
       <style>{`
         .border-brutal {
           border: 3px solid #000;
@@ -130,7 +132,6 @@ const Navbar = () => {
 
       <div className="max-w-7xl mx-auto px-4">
         <div className="flex items-center justify-between h-16">
-          
           {/* Logo */}
           <div className="flex items-center gap-3">
             <QuestLogo size={32} />
@@ -164,28 +165,36 @@ const Navbar = () => {
             })}
 
             {/* Auth Action */}
-            {!isPending && (
-              session ? (
+            {!isPending &&
+              (session ? (
                 <button
                   onClick={handleSignOut}
                   disabled={isLoggingOut}
-                  className="px-4 py-2 font-mono text-sm uppercase tracking-wide
-                             border-l-brutal bg-tertiary text-tertiary-foreground
-                             hover:opacity-90 transition-opacity disabled:opacity-50"
+                  style={{
+                    backgroundColor: "#00d4ff",
+                    color: "#000",
+                    border: "3px solid #000",
+                  }}
+                  className="
+                    ml-6 px-4 py-2 font-mono text-sm uppercase tracking-wide
+                    border-l-brutal
+                    hover:opacity-90 transition-opacity disabled:opacity-50
+                  "
                 >
                   {isLoggingOut ? "LOGGING OUT…" : "LOGOUT"}
                 </button>
               ) : (
                 <Link
                   href="/signin"
-                  className="px-4 py-2 font-mono text-sm uppercase tracking-wide
-                             border-l-brutal bg-primary text-primary-foreground
-                             hover:opacity-90 transition-opacity"
+                  className="
+                    px-4 py-2 font-mono text-sm uppercase tracking-wide
+                    border-l-brutal bg-foreground text-background
+                    hover:opacity-90 transition-opacity
+                  "
                 >
                   LOGIN
                 </Link>
-              )
-            )}
+              ))}
           </div>
         </div>
       </div>

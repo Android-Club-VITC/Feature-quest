@@ -106,7 +106,7 @@ export function UserTable({
                   </Button>
                   {user.banned ? (
                     <Button
-                      variant="default"
+                      variant="outline"
                       size="sm"
                       onClick={() => onUnbanUser(user)}
                     >
@@ -114,7 +114,7 @@ export function UserTable({
                     </Button>
                   ) : (
                     <Button
-                      variant="destructive"
+                      variant="outline"
                       size="sm"
                       onClick={() => onBanUser(user)}
                     >
