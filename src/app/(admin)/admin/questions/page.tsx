@@ -67,7 +67,9 @@ const AdminQuestionsPage = () => {
   const isLoading = questionsLoading || teamsLoading;
 
   // Create a map of team IDs to team names for display
-  const teamMap = new Map(teams?.map((team) => [team.id, team.name]) || []);
+  const teamMap = new Map(
+    Array.isArray(teams) ? teams.map((team) => [team.id, team.name]) : []
+  );
 
   // Create question form state
   const [isCreateDialogOpen, setIsCreateDialogOpen] = useState(false);

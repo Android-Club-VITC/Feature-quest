@@ -72,86 +72,95 @@ const DebugChallengeTable: React.FC<DebugChallengeTableProps> = ({
         </TableRow>
       </TableHeader>
       <TableBody>
-        {debugChallenges?.map((challenge) => {
-          const verifiedSolvedBy = challenge.solvedBy.filter((entry) => {
-            const team = teams.find((t) => t.id === entry.team);
-            return team?.isVerified;
-          });
-          return (
-            <TableRow key={challenge.id}>
-              <TableCell className="font-medium">{challenge.title}</TableCell>
-              <TableCell>
-                <Badge variant="outline">{challenge.language}</Badge>
-              </TableCell>
-              <TableCell>{challenge.points}</TableCell>
-              <TableCell>
-                <div className="flex flex-wrap gap-1">
-                  {verifiedSolvedBy.length > 0 ? (
-                    verifiedSolvedBy.slice(0, 2).map((entry) => (
-                      <Badge key={entry.team} variant="secondary">
-                        {teamMap.get(entry.team) || entry.team} ({entry.score})
+        {Array.isArray(debugChallenges) &&
+          debugChallenges.map((challenge) => {
+            const verifiedSolvedBy = Array.isArray(challenge.solvedBy)
+              ? challenge.solvedBy.filter((entry) => {
+                  const team = Array.isArray(teams)
+                    ? teams.find((t) => t.id === entry.team)
+                    : undefined;
+                  return team?.isVerified;
+                })
+              : [];
+            return (
+              <TableRow key={challenge.id}>
+                <TableCell className="font-medium">{challenge.title}</TableCell>
+                <TableCell>
+                  <Badge variant="outline">{challenge.language}</Badge>
+                </TableCell>
+                <TableCell>{challenge.points}</TableCell>
+                <TableCell>
+                  <div className="flex flex-wrap gap-1">
+                    {Array.isArray(verifiedSolvedBy) &&
+                    verifiedSolvedBy.length > 0 ? (
+                      verifiedSolvedBy.slice(0, 2).map((entry) => (
+                        <Badge key={entry.team} variant="secondary">
+                          {teamMap.get(entry.team) || entry.team} ({entry.score}
+                          )
+                        </Badge>
+                      ))
+                    ) : (
+                      <span className="text-sm text-muted-foreground">
+                        None
+                      </span>
+                    )}
+                    {verifiedSolvedBy.length > 2 && (
+                      <Badge variant="outline">
+                        +{verifiedSolvedBy.length - 2} more
                       </Badge>
-                    ))
-                  ) : (
-                    <span className="text-sm text-muted-foreground">None</span>
-                  )}
-                  {verifiedSolvedBy.length > 2 && (
-                    <Badge variant="outline">
-                      +{verifiedSolvedBy.length - 2} more
-                    </Badge>
-                  )}
-                </div>
-              </TableCell>
-              <TableCell>{verifiedSolvedBy.length}</TableCell>
-              <TableCell>
-                <div className="flex gap-2">
-                  <Button
-                    variant="outline"
-                    size="sm"
-                    onClick={() => onViewChallenge(challenge)}
-                  >
-                    View
-                  </Button>
-                  <Button
-                    variant="outline"
-                    size="sm"
-                    onClick={() => onEditChallenge(challenge)}
-                  >
-                    Edit
-                  </Button>
-                  <AlertDialog>
-                    <AlertDialogTrigger asChild>
-                      <Button variant="destructive" size="sm">
-                        Delete
-                      </Button>
-                    </AlertDialogTrigger>
-                    <AlertDialogContent>
-                      <AlertDialogHeader>
-                        <AlertDialogTitle>
-                          Delete Debug Challenge
-                        </AlertDialogTitle>
-                        <AlertDialogDescription>
-                          Are you sure you want to delete &quot;
-                          {challenge.title}
-                          &quot;? This action cannot be undone.
-                        </AlertDialogDescription>
-                      </AlertDialogHeader>
-                      <AlertDialogFooter>
-                        <AlertDialogCancel>Cancel</AlertDialogCancel>
-                        <AlertDialogAction
-                          onClick={() => onDeleteChallenge(challenge.id)}
-                          className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
-                        >
+                    )}
+                  </div>
+                </TableCell>
+                <TableCell>{verifiedSolvedBy.length}</TableCell>
+                <TableCell>
+                  <div className="flex gap-2">
+                    <Button
+                      variant="outline"
+                      size="sm"
+                      onClick={() => onViewChallenge(challenge)}
+                    >
+                      View
+                    </Button>
+                    <Button
+                      variant="outline"
+                      size="sm"
+                      onClick={() => onEditChallenge(challenge)}
+                    >
+                      Edit
+                    </Button>
+                    <AlertDialog>
+                      <AlertDialogTrigger asChild>
+                        <Button variant="destructive" size="sm">
                           Delete
-                        </AlertDialogAction>
-                      </AlertDialogFooter>
-                    </AlertDialogContent>
-                  </AlertDialog>
-                </div>
-              </TableCell>
-            </TableRow>
-          );
-        })}
+                        </Button>
+                      </AlertDialogTrigger>
+                      <AlertDialogContent>
+                        <AlertDialogHeader>
+                          <AlertDialogTitle>
+                            Delete Debug Challenge
+                          </AlertDialogTitle>
+                          <AlertDialogDescription>
+                            Are you sure you want to delete &quot;
+                            {challenge.title}
+                            &quot;? This action cannot be undone.
+                          </AlertDialogDescription>
+                        </AlertDialogHeader>
+                        <AlertDialogFooter>
+                          <AlertDialogCancel>Cancel</AlertDialogCancel>
+                          <AlertDialogAction
+                            onClick={() => onDeleteChallenge(challenge.id)}
+                            className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
+                          >
+                            Delete
+                          </AlertDialogAction>
+                        </AlertDialogFooter>
+                      </AlertDialogContent>
+                    </AlertDialog>
+                  </div>
+                </TableCell>
+              </TableRow>
+            );
+          })}
       </TableBody>
     </Table>
   );

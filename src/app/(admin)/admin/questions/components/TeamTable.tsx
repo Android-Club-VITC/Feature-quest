@@ -57,48 +57,51 @@ const TeamTable: React.FC<TeamTableProps> = ({
         </TableRow>
       </TableHeader>
       <TableBody>
-        {teams
-          ?.filter((team) => team.isVerified)
-          .map((team) => (
-            <TableRow key={team.id}>
-              <TableCell className="font-medium">{team.name}</TableCell>
-              <TableCell>{team.currentPoints}</TableCell>
-              <TableCell>{team.pointsEarned}</TableCell>
-              <TableCell>
-                <div className="flex flex-wrap gap-1">
-                  {(team.solvedQuestions || []).length > 0 ? (
-                    <>
-                      {(team.solvedQuestions || []).slice(0, 2).map((qId) => {
-                        const question = questions?.find((q) => q.id === qId);
-                        return (
-                          <Badge key={qId} variant="secondary">
-                            {question?.title || qId}
+        {Array.isArray(teams) &&
+          teams
+            .filter((team) => team.isVerified)
+            .map((team) => (
+              <TableRow key={team.id}>
+                <TableCell className="font-medium">{team.name}</TableCell>
+                <TableCell>{team.currentPoints}</TableCell>
+                <TableCell>{team.pointsEarned}</TableCell>
+                <TableCell>
+                  <div className="flex flex-wrap gap-1">
+                    {(team.solvedQuestions || []).length > 0 ? (
+                      <>
+                        {(team.solvedQuestions || []).slice(0, 2).map((qId) => {
+                          const question = questions?.find((q) => q.id === qId);
+                          return (
+                            <Badge key={qId} variant="secondary">
+                              {question?.title || qId}
+                            </Badge>
+                          );
+                        })}
+                        {(team.solvedQuestions || []).length > 2 && (
+                          <Badge variant="outline">
+                            +{(team.solvedQuestions || []).length - 2} more
                           </Badge>
-                        );
-                      })}
-                      {(team.solvedQuestions || []).length > 2 && (
-                        <Badge variant="outline">
-                          +{(team.solvedQuestions || []).length - 2} more
-                        </Badge>
-                      )}
-                    </>
-                  ) : (
-                    <span className="text-sm text-muted-foreground">None</span>
-                  )}
-                </div>
-              </TableCell>
-              <TableCell>{(team.solvedQuestions || []).length}</TableCell>
-              <TableCell>
-                <Button
-                  variant="outline"
-                  size="sm"
-                  onClick={() => onViewTeam(team)}
-                >
-                  View Details
-                </Button>
-              </TableCell>
-            </TableRow>
-          ))}
+                        )}
+                      </>
+                    ) : (
+                      <span className="text-sm text-muted-foreground">
+                        None
+                      </span>
+                    )}
+                  </div>
+                </TableCell>
+                <TableCell>{(team.solvedQuestions || []).length}</TableCell>
+                <TableCell>
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    onClick={() => onViewTeam(team)}
+                  >
+                    View Details
+                  </Button>
+                </TableCell>
+              </TableRow>
+            ))}
       </TableBody>
     </Table>
   );
