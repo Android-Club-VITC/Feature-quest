@@ -59,98 +59,103 @@ const RiddleTable: React.FC<RiddleTableProps> = ({
         </TableRow>
       </TableHeader>
       <TableBody>
-        {riddles?.map((riddle) => (
-          <TableRow key={riddle.id}>
-            <TableCell className="font-medium">{riddle.name}</TableCell>
-            <TableCell>
-              <div className="flex flex-wrap gap-1">
-                {riddle.points.length > 0 ? (
-                  riddle.points.slice(0, 2).map((point, index) => (
-                    <Badge key={index} variant="outline">
-                      {point}
+        {Array.isArray(riddles) &&
+          riddles.map((riddle) => (
+            <TableRow key={riddle.id}>
+              <TableCell className="font-medium">{riddle.name}</TableCell>
+              <TableCell>
+                <div className="flex flex-wrap gap-1">
+                  {Array.isArray(riddle.points) && riddle.points.length > 0 ? (
+                    riddle.points.slice(0, 2).map((point, index) => (
+                      <Badge key={index} variant="outline">
+                        {point}
+                      </Badge>
+                    ))
+                  ) : (
+                    <span className="text-sm text-muted-foreground">None</span>
+                  )}
+                  {Array.isArray(riddle.points) && riddle.points.length > 2 && (
+                    <Badge variant="outline">
+                      +{riddle.points.length - 2} more
                     </Badge>
-                  ))
+                  )}
+                </div>
+              </TableCell>
+              <TableCell>
+                {riddle.resources ? (
+                  <Badge variant="secondary">Available</Badge>
                 ) : (
                   <span className="text-sm text-muted-foreground">None</span>
                 )}
-                {riddle.points.length > 2 && (
-                  <Badge variant="outline">
-                    +{riddle.points.length - 2} more
-                  </Badge>
-                )}
-              </div>
-            </TableCell>
-            <TableCell>
-              {riddle.resources ? (
-                <Badge variant="secondary">Available</Badge>
-              ) : (
-                <span className="text-sm text-muted-foreground">None</span>
-              )}
-            </TableCell>
-            <TableCell>
-              <div className="flex flex-wrap gap-1">
-                {riddle.solvedBy.length > 0 ? (
-                  riddle.solvedBy.slice(0, 2).map((teamId) => (
-                    <Badge key={teamId} variant="secondary">
-                      {teamMap.get(teamId) || teamId}
-                    </Badge>
-                  ))
-                ) : (
-                  <span className="text-sm text-muted-foreground">None</span>
-                )}
-                {riddle.solvedBy.length > 2 && (
-                  <Badge variant="outline">
-                    +{riddle.solvedBy.length - 2} more
-                  </Badge>
-                )}
-              </div>
-            </TableCell>
-            <TableCell>{riddle.solvedBy.length}</TableCell>
-            <TableCell>
-              <div className="flex gap-2">
-                <Button
-                  variant="outline"
-                  size="sm"
-                  onClick={() => onViewDetails(riddle)}
-                >
-                  View
-                </Button>
-                <Button
-                  variant="outline"
-                  size="sm"
-                  onClick={() => onEdit(riddle)}
-                >
-                  Edit
-                </Button>
-                <AlertDialog>
-                  <AlertDialogTrigger asChild>
-                    <Button variant="destructive" size="sm">
-                      Delete
-                    </Button>
-                  </AlertDialogTrigger>
-                  <AlertDialogContent>
-                    <AlertDialogHeader>
-                      <AlertDialogTitle>Delete Riddle</AlertDialogTitle>
-                      <AlertDialogDescription>
-                        Are you sure you want to delete &quot;{riddle.name}
-                        &quot;? This action cannot be undone.
-                      </AlertDialogDescription>
-                    </AlertDialogHeader>
-                    <AlertDialogFooter>
-                      <AlertDialogCancel>Cancel</AlertDialogCancel>
-                      <AlertDialogAction
-                        onClick={() => onDelete(riddle.id)}
-                        className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
-                      >
+              </TableCell>
+              <TableCell>
+                <div className="flex flex-wrap gap-1">
+                  {Array.isArray(riddle.solvedBy) &&
+                  riddle.solvedBy.length > 0 ? (
+                    riddle.solvedBy.slice(0, 2).map((teamId) => (
+                      <Badge key={teamId} variant="secondary">
+                        {teamMap.get(teamId) || teamId}
+                      </Badge>
+                    ))
+                  ) : (
+                    <span className="text-sm text-muted-foreground">None</span>
+                  )}
+                  {Array.isArray(riddle.solvedBy) &&
+                    riddle.solvedBy.length > 2 && (
+                      <Badge variant="outline">
+                        +{riddle.solvedBy.length - 2} more
+                      </Badge>
+                    )}
+                </div>
+              </TableCell>
+              <TableCell>
+                {Array.isArray(riddle.solvedBy) ? riddle.solvedBy.length : 0}
+              </TableCell>
+              <TableCell>
+                <div className="flex gap-2">
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    onClick={() => onViewDetails(riddle)}
+                  >
+                    View
+                  </Button>
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    onClick={() => onEdit(riddle)}
+                  >
+                    Edit
+                  </Button>
+                  <AlertDialog>
+                    <AlertDialogTrigger asChild>
+                      <Button variant="destructive" size="sm">
                         Delete
-                      </AlertDialogAction>
-                    </AlertDialogFooter>
-                  </AlertDialogContent>
-                </AlertDialog>
-              </div>
-            </TableCell>
-          </TableRow>
-        ))}
+                      </Button>
+                    </AlertDialogTrigger>
+                    <AlertDialogContent>
+                      <AlertDialogHeader>
+                        <AlertDialogTitle>Delete Riddle</AlertDialogTitle>
+                        <AlertDialogDescription>
+                          Are you sure you want to delete &quot;{riddle.name}
+                          &quot;? This action cannot be undone.
+                        </AlertDialogDescription>
+                      </AlertDialogHeader>
+                      <AlertDialogFooter>
+                        <AlertDialogCancel>Cancel</AlertDialogCancel>
+                        <AlertDialogAction
+                          onClick={() => onDelete(riddle.id)}
+                          className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
+                        >
+                          Delete
+                        </AlertDialogAction>
+                      </AlertDialogFooter>
+                    </AlertDialogContent>
+                  </AlertDialog>
+                </div>
+              </TableCell>
+            </TableRow>
+          ))}
       </TableBody>
     </Table>
   );

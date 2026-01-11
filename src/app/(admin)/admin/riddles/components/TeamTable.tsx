@@ -48,45 +48,48 @@ const TeamTable: React.FC<TeamTableProps> = ({ teams, onViewRiddles }) => {
         </TableRow>
       </TableHeader>
       <TableBody>
-        {teams
-          ?.filter((team) => team.isVerified)
-          .map((team) => (
-            <TableRow key={team.id}>
-              <TableCell className="font-medium">{team.name}</TableCell>
-              <TableCell>{team.currentPoints}</TableCell>
-              <TableCell>{team.pointsEarned}</TableCell>
-              <TableCell>
-                <div className="flex flex-wrap gap-1">
-                  {(team.solvedRiddles || []).length > 0 ? (
-                    <>
-                      {(team.solvedRiddles || []).slice(0, 2).map((rId) => (
-                        <Badge key={rId} variant="secondary">
-                          {rId}
-                        </Badge>
-                      ))}
-                      {(team.solvedRiddles || []).length > 2 && (
-                        <Badge variant="outline">
-                          +{(team.solvedRiddles || []).length - 2} more
-                        </Badge>
-                      )}
-                    </>
-                  ) : (
-                    <span className="text-sm text-muted-foreground">None</span>
-                  )}
-                </div>
-              </TableCell>
-              <TableCell>{(team.solvedRiddles || []).length}</TableCell>
-              <TableCell>
-                <Button
-                  variant="outline"
-                  size="sm"
-                  onClick={() => onViewRiddles(team)}
-                >
-                  View Details
-                </Button>
-              </TableCell>
-            </TableRow>
-          ))}
+        {Array.isArray(teams) &&
+          teams
+            .filter((team) => team.isVerified)
+            .map((team) => (
+              <TableRow key={team.id}>
+                <TableCell className="font-medium">{team.name}</TableCell>
+                <TableCell>{team.currentPoints}</TableCell>
+                <TableCell>{team.pointsEarned}</TableCell>
+                <TableCell>
+                  <div className="flex flex-wrap gap-1">
+                    {(team.solvedRiddles || []).length > 0 ? (
+                      <>
+                        {(team.solvedRiddles || []).slice(0, 2).map((rId) => (
+                          <Badge key={rId} variant="secondary">
+                            {rId}
+                          </Badge>
+                        ))}
+                        {(team.solvedRiddles || []).length > 2 && (
+                          <Badge variant="outline">
+                            +{(team.solvedRiddles || []).length - 2} more
+                          </Badge>
+                        )}
+                      </>
+                    ) : (
+                      <span className="text-sm text-muted-foreground">
+                        None
+                      </span>
+                    )}
+                  </div>
+                </TableCell>
+                <TableCell>{(team.solvedRiddles || []).length}</TableCell>
+                <TableCell>
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    onClick={() => onViewRiddles(team)}
+                  >
+                    View Details
+                  </Button>
+                </TableCell>
+              </TableRow>
+            ))}
       </TableBody>
     </Table>
   );
