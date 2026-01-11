@@ -54,18 +54,64 @@ const DebugPage = () => {
           <h1 className="text-4xl font-bold uppercase tracking-tight">
             DEBUG<span className="text-primary">CHALLENGES</span>
           </h1>
+
+          {/* Challenge Type Navigation */}
+          <div className="flex justify-center gap-4 mt-6">
+            <Link
+              href="/challenges"
+              className="px-4 py-2 bg-primary text-black font-mono font-bold uppercase border-brutal hover:bg-primary/80 transition"
+            >
+              CTF Challenges
+            </Link>
+            <Link
+              href="/debug"
+              className="px-4 py-2 bg-secondary text-black font-mono font-bold uppercase border-brutal hover:bg-secondary/80 transition"
+            >
+              Debug Challenges
+            </Link>
+            <Link
+              href="/riddles"
+              className="px-4 py-2 bg-tertiary text-black font-mono font-bold uppercase border-brutal hover:bg-tertiary/80 transition"
+            >
+              Riddles
+            </Link>
+          </div>
+        </div>
+
+        {/* COMPETITION STATUS */}
+        <div className="border-brutal bg-background p-6">
+          <div className="system-label mb-4">COMPETITION STATUS</div>
+          <div className="grid grid-cols-3 gap-6">
+            <div className="text-center">
+              <div className="font-mono text-3xl font-bold text-primary">
+                {debugChallenges.length}
+              </div>
+              <div className="system-label mt-2">TOTAL CHALLENGES</div>
+            </div>
+            <div className="text-center">
+              <div className="font-mono text-3xl font-bold text-success">
+                {
+                  debugChallenges.filter((challenge) =>
+                    challenge.solvedBy.some((s) => s.team === userTeam?.id)
+                  ).length
+                }
+              </div>
+              <div className="system-label mt-2">SOLVED</div>
+            </div>
+            <div className="text-center">
+              <div className="font-mono text-3xl font-bold text-accent">
+                {userTeam?.currentPoints ?? 0}
+              </div>
+              <div className="system-label mt-2">CURRENT TOKENS</div>
+            </div>
+          </div>
         </div>
 
         {/* STATUS BAR */}
         <div className="border-brutal bg-[#ff6b35] text-black px-6 py-4 flex items-center justify-between">
           <h2 className="font-mono text-xl font-bold uppercase tracking-wide">
-            Available Debug Tasks
+            Available Challenges
           </h2>
-          <Link href="/challenges" className="inline-block mt-4">
-            <button className="font-mono font-bold uppercase tracking-wide bg-black text-[#ff6b35] px-6 py-2 border-brutal hover:bg-secondary transition">
-              Normal Challenges
-            </button>
-          </Link>
         </div>
 
         {!userTeam?.isVerified && (

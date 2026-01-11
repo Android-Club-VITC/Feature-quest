@@ -529,7 +529,7 @@ const ProfilePage = ({ user }: { user: User }) => {
             </div>
 
             {/* ================= SUMMARY STATS ================= */}
-            <div className="grid grid-cols-3 border-brutal">
+            <div className="grid grid-cols-6 border-brutal">
               <div className="p-6 text-center border-r-brutal bg-secondary/40">
                 <div className="font-mono text-4xl font-bold text-success">
                   {purchasedFeatures.length}
@@ -544,11 +544,34 @@ const ProfilePage = ({ user }: { user: User }) => {
                 <div className="system-label mt-2">TEAM MEMBERS</div>
               </div>
 
-              <div className="p-6 text-center">
+              <div className="p-6 text-center border-r-brutal">
                 <div className="font-mono text-4xl font-bold text-accent">
                   {team.solvedQuestions?.length ?? 0}
                 </div>
                 <div className="system-label mt-2">CHALLENGES SOLVED</div>
+              </div>
+
+              <div className="p-6 text-center border-r-brutal">
+                <div className="font-mono text-4xl font-bold text-accent">
+                  {team.solvedRiddles?.length ?? 0}
+                </div>
+                <div className="system-label mt-2">RIDDLES SOLVED</div>
+              </div>
+
+              <div className="p-6 text-center border-r-brutal">
+                <div className="font-mono text-4xl font-bold text-accent">
+                  {team.solvedDebugChallenges?.length ?? 0}
+                </div>
+                <div className="system-label mt-2">DEBUG SOLVED</div>
+              </div>
+
+              <div className="p-6 text-center">
+                <div className="font-mono text-4xl font-bold text-accent">
+                  {(team.solvedQuestions?.length ?? 0) +
+                    (team.solvedRiddles?.length ?? 0) +
+                    (team.solvedDebugChallenges?.length ?? 0)}
+                </div>
+                <div className="system-label mt-2">TOTAL SOLVED</div>
               </div>
             </div>
           </>

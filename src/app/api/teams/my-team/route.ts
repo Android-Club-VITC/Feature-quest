@@ -64,6 +64,12 @@ export async function GET() {
         solvedQuestions: (team.solvedQuestions || []).map(
           (id: mongoose.Types.ObjectId) => id.toString()
         ),
+        solvedRiddles: (team.solvedRiddles || []).map(
+          (id: mongoose.Types.ObjectId) => id.toString()
+        ),
+        solvedDebugChallenges: (team.solvedDebugChallenges || []).map(
+          (id: mongoose.Types.ObjectId) => id.toString()
+        ),
         logoUrl: team.logoUrl,
         isVerified: team.isVerified || false,
         createdAt: team.createdAt,

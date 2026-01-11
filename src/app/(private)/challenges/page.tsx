@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useState } from "react";
+import Link from "next/link";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { authClient } from "@/src/lib/auth-client";
@@ -172,6 +173,28 @@ const ChallengesPage = () => {
             FEATURE<span className="text-primary">QUEST</span>
           </h1>
 
+          {/* Challenge Type Navigation */}
+          <div className="flex justify-center gap-4 mb-8">
+            <Link
+              href="/challenges"
+              className="px-4 py-2 bg-primary text-black font-mono font-bold uppercase border-brutal hover:bg-primary/80 transition"
+            >
+              CTF Challenges
+            </Link>
+            <Link
+              href="/debug"
+              className="px-4 py-2 bg-secondary text-black font-mono font-bold uppercase border-brutal hover:bg-secondary/80 transition"
+            >
+              Debug Challenges
+            </Link>
+            <Link
+              href="/riddles"
+              className="px-4 py-2 bg-tertiary text-black font-mono font-bold uppercase border-brutal hover:bg-tertiary/80 transition"
+            >
+              Riddles
+            </Link>
+          </div>
+
           <div className="border-brutal bg-background p-6">
             <div className="system-label mb-4">COMPETITION STATUS</div>
             <div className="grid grid-cols-3 gap-6">
@@ -204,18 +227,7 @@ const ChallengesPage = () => {
               Available Challenges
             </h2>
             <div className="flex gap-2">
-              <Button
-                className="border-brutal bg-amber-50 font-black text-black hover:bg-amber-100"
-                onClick={() => (window.location.href = "/riddles")}
-              >
-                Brain Riddles
-              </Button>
-              <Button
-                className="border-brutal bg-amber-50 font-black text-black hover:bg-amber-100"
-                onClick={() => (window.location.href = "/debug")}
-              >
-                Debug Challenges
-              </Button>
+              
             </div>
           </div>
 
@@ -417,7 +429,7 @@ const ChallengesPage = () => {
         </div>
 
         {/* ================= STATS SUMMARY ================= */}
-        <div className="grid grid-cols-4 border-brutal">
+        {/* <div className="grid grid-cols-4 border-brutal">
           <div className="p-6 text-center border-r-brutal bg-muted">
             <div className="font-mono text-4xl font-bold">
               {questions.length}
@@ -445,7 +457,7 @@ const ChallengesPage = () => {
             </div>
             <div className="system-label mt-2">TOTAL EARNED</div>
           </div>
-        </div>
+        </div> */}
       </div>
     </PageLayout>
   );

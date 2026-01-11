@@ -110,7 +110,7 @@ export async function POST(
     await teamsCollection.updateOne(
       { _id: new ObjectId(user.teamId) },
       {
-        $inc: { currentPoints: earnedPoints },
+        $inc: { currentPoints: earnedPoints, pointsEarned: earnedPoints },
         $push: { solvedDebugChallenges: challenge._id },
       }
     );

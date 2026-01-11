@@ -9,7 +9,6 @@ import { QuestLogo } from "@/src/components/ui/QuestLogo";
 
 const navItems = [
   { path: "/challenges", label: "CHALLENGES" },
-  { path: "/riddles", label: "RIDDLES" },
   { path: "/leaderboard", label: "LEADERBOARD" },
   { path: "/features", label: "FEATURES" },
   { path: "/profile", label: "PROFILE" },
