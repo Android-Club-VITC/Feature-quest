@@ -540,7 +540,7 @@ const ProfilePage = ({ user }: { user: User }) => {
                           </span>
                           <div className="text-sm text-muted-foreground mt-1">
                             {feature.type} •{" "}
-                            {feature.biddedPrice || feature.initialPrice} points
+                            {feature.biddedPrice || feature.initialPrice} tokens
                           </div>
                         </div>
                       </div>

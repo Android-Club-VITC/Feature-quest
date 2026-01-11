@@ -7,7 +7,6 @@ interface LeaderboardRowProps {
   debugSolved: number;
   currentPoints: number;
   totalPoints: number;
-  rankChange: number;
   isCurrentUser?: boolean;
 }
 
@@ -20,21 +19,8 @@ export const LeaderboardRow = ({
   debugSolved,
   currentPoints,
   totalPoints,
-  rankChange,
   isCurrentUser = false,
 }: LeaderboardRowProps) => {
-  const getRankChangeDisplay = () => {
-    if (rankChange > 0) return `+${rankChange}`;
-    if (rankChange < 0) return `${rankChange}`;
-    return "—";
-  };
-
-  const getRankChangeColor = () => {
-    if (rankChange > 0) return "text-success";
-    if (rankChange < 0) return "text-destructive";
-    return "text-muted-foreground";
-  };
-
   const getRankBadgeStyle = () => {
     if (rank === 1) return "bg-secondary text-secondary-foreground";
     if (rank === 2) return "bg-muted text-muted-foreground";
@@ -45,7 +31,7 @@ export const LeaderboardRow = ({
   return (
     <div
       className={`
-        grid grid-cols-[60px_1fr_80px_60px_60px_60px_80px_80px_50px] items-center
+        grid grid-cols-[60px_1fr_80px_60px_60px_60px_80px_80px] items-center
         border-b-brutal py-4 px-4 bg-background
         ${isCurrentUser ? "highlight-row bg-primary/5" : ""}
       `}
@@ -89,12 +75,6 @@ export const LeaderboardRow = ({
 
       <div className="font-mono text-lg text-center bg-success/20 text-success">
         {totalPoints}
-      </div>
-
-      <div
-        className={`font-mono font-bold text-sm text-right ${getRankChangeColor()}`}
-      >
-        {getRankChangeDisplay()}
       </div>
     </div>
   );

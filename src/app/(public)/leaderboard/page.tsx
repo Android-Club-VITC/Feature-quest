@@ -1,10 +1,7 @@
 "use client";
 
 import { QueryProvider } from "@/src/components/QueryProvider";
-import {
-  fetchTeamsLeaderBoard,
- 
-} from "@/src/services/FetchLeaderBoard";
+import { fetchTeamsLeaderBoard } from "@/src/services/FetchLeaderBoard";
 import { fetchUserTeam } from "@/src/services/FetchUserTeam";
 import { useQuery } from "@tanstack/react-query";
 
@@ -34,8 +31,6 @@ const LeaderBoardPage = () => {
     queryFn: fetchUserTeam,
     enabled: !!session?.user,
   });
-
-  
 
   if (isLoading) {
     return (
@@ -85,7 +80,6 @@ const LeaderBoardPage = () => {
   }
 
   return (
-    
     <PageLayout watermark="LEADERBOARD" sectionIndex="02">
       <div className="space-y-8">
         {/* Page Header */}
@@ -109,7 +103,7 @@ const LeaderBoardPage = () => {
         {/* Leaderboard Table */}
         <div className="border-brutal">
           {/* Header */}
-          <div className="grid grid-cols-[60px_1fr_80px_60px_60px_60px_80px_80px_50px] items-center bg-foreground text-background px-4 py-3">
+          <div className="grid grid-cols-[60px_1fr_80px_60px_60px_60px_80px_80px] items-center bg-foreground text-background px-4 py-3">
             <span className="system-label text-tertiary">RANK</span>
             <span className="system-label text-background/70 pl-4">TEAM</span>
             <span className="system-label text-background/70 text-center">
@@ -120,9 +114,6 @@ const LeaderBoardPage = () => {
             <span className="system-label text-tertiary text-center">DBG</span>
             <span className="system-label text-accent text-center">CUR</span>
             <span className="system-label text-success text-center">TOT</span>
-            <span className="system-label text-background/70 text-right">
-              Δ
-            </span>
           </div>
 
           {/* Rows */}
@@ -139,7 +130,6 @@ const LeaderBoardPage = () => {
                   debugSolved={entry.debugSolved}
                   currentPoints={entry.currentPoints}
                   totalPoints={entry.pointsEarned}
-                  rankChange={entry.rank}
                   isCurrentUser={userTeam?.id === entry.id}
                 />
               ))
