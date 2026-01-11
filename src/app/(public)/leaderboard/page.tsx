@@ -112,7 +112,7 @@ const LeaderBoardPage = () => {
               </span>
               <span className="system-label text-primary text-center">CTF</span>
               <span className="system-label text-secondary text-center">
-                RDL
+                MSC
               </span>
               <span className="system-label text-tertiary text-center">
                 DBG

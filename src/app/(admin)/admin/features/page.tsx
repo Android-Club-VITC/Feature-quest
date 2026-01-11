@@ -55,6 +55,12 @@ interface Feature {
   feature: string;
   type: "advanced" | "normal";
   owningTeam: string | null;
+  purchasedByTeams?: Array<{
+    id: string;
+    name: string;
+    purchasePrice: number;
+    purchasedAt: string;
+  }>;
   initialPrice: number;
   biddedPrice?: number;
   status: "bidding" | "owned" | "not_released" | "available" | "purchased";
@@ -73,6 +79,8 @@ export default function AdminFeaturesPage() {
   const [isAssignDialogOpen, setIsAssignDialogOpen] = useState(false);
   const [isDeleteDialogOpen, setIsDeleteDialogOpen] = useState(false);
   const [isStartBiddingDialogOpen, setIsStartBiddingDialogOpen] =
+    useState(false);
+  const [isPurchasedTeamsDialogOpen, setIsPurchasedTeamsDialogOpen] =
     useState(false);
   const [selectedFeature, setSelectedFeature] = useState<Feature | null>(null);
   const [featureToDelete, setFeatureToDelete] = useState<Feature | null>(null);
@@ -589,7 +597,14 @@ export default function AdminFeaturesPage() {
                     <TableHead>Price</TableHead>
                     <TableHead>Bidded Price</TableHead>
                     <TableHead>Status</TableHead>
-                    <TableHead>Owning Team</TableHead>
+                    <TableHead>
+                      {featuresData?.features?.some(
+                        (f: Feature) =>
+                          f.type === "normal" && f.purchasedByTeams?.length
+                      )
+                        ? "Purchased/Owned By"
+                        : "Owning Team"}
+                    </TableHead>
                     <TableHead>Created At</TableHead>
                     <TableHead>Actions</TableHead>
                   </TableRow>
@@ -617,7 +632,29 @@ export default function AdminFeaturesPage() {
                       </TableCell>
                       <TableCell>{getStatusBadge(feature.status)}</TableCell>
                       <TableCell>
-                        {feature.owningTeam ? feature.owningTeam : "None"}
+                        {feature.type === "advanced" ? (
+                          feature.owningTeam ? (
+                            feature.owningTeam
+                          ) : (
+                            "None"
+                          )
+                        ) : feature.purchasedByTeams &&
+                          feature.purchasedByTeams.length > 0 ? (
+                          <div className="flex flex-col gap-1">
+                            {feature.purchasedByTeams.map((purchase, index) => (
+                              <div key={index} className="text-sm">
+                                <span className="font-medium">
+                                  {purchase.name}
+                                </span>
+                                <span className="text-muted-foreground ml-1">
+                                  ({purchase.purchasePrice} pts)
+                                </span>
+                              </div>
+                            ))}
+                          </div>
+                        ) : (
+                          "None"
+                        )}
                       </TableCell>
                       <TableCell>
                         {new Date(feature.createdAt).toLocaleDateString()}
@@ -659,6 +696,20 @@ export default function AdminFeaturesPage() {
                                 Assign
                               </Button>
                             )}
+                          {feature.type === "normal" &&
+                            feature.purchasedByTeams &&
+                            feature.purchasedByTeams.length > 0 && (
+                              <Button
+                                size="sm"
+                                variant="outline"
+                                onClick={() => {
+                                  setSelectedFeature(feature);
+                                  setIsPurchasedTeamsDialogOpen(true);
+                                }}
+                              >
+                                View Teams ({feature.purchasedByTeams.length})
+                              </Button>
+                            )}
                           <Button
                             size="sm"
                             variant="outline"
@@ -675,6 +726,64 @@ export default function AdminFeaturesPage() {
             )}
           </CardContent>
         </Card>
+
+        <Dialog
+          open={isPurchasedTeamsDialogOpen}
+          onOpenChange={setIsPurchasedTeamsDialogOpen}
+        >
+          <DialogContent className="sm:max-w-[600px]">
+            <DialogHeader>
+              <DialogTitle>
+                Teams that Purchased: {selectedFeature?.feature}
+              </DialogTitle>
+              <DialogDescription>
+                List of all teams that have purchased this normal feature.
+              </DialogDescription>
+            </DialogHeader>
+            <div className="py-4">
+              {selectedFeature?.purchasedByTeams &&
+              selectedFeature.purchasedByTeams.length > 0 ? (
+                <div className="space-y-3">
+                  {selectedFeature.purchasedByTeams.map((purchase, index) => (
+                    <div
+                      key={purchase.id}
+                      className="flex items-center justify-between p-3 border rounded-lg"
+                    >
+                      <div className="flex items-center gap-3">
+                        <div className="w-8 h-8 bg-primary/10 rounded-full flex items-center justify-center text-sm font-medium">
+                          {index + 1}
+                        </div>
+                        <div>
+                          <p className="font-medium">{purchase.name}</p>
+                          <p className="text-sm text-muted-foreground">
+                            Purchased on{" "}
+                            {new Date(
+                              purchase.purchasedAt
+                            ).toLocaleDateString()}
+                          </p>
+                        </div>
+                      </div>
+                      <div className="text-right">
+                        <p className="font-mono font-bold">
+                          {purchase.purchasePrice} TKNS
+                        </p>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              ) : (
+                <p className="text-center text-muted-foreground py-8">
+                  No teams have purchased this feature yet.
+                </p>
+              )}
+            </div>
+            <DialogFooter>
+              <Button onClick={() => setIsPurchasedTeamsDialogOpen(false)}>
+                Close
+              </Button>
+            </DialogFooter>
+          </DialogContent>
+        </Dialog>
       </div>
     </div>
   );

@@ -155,7 +155,7 @@ const RiddlesPage = () => {
   }
 
   return (
-    <PageLayout watermark="RIDDLES" sectionIndex="02">
+    <PageLayout watermark="MISCELLANEOUS" sectionIndex="02">
       <div className="space-y-10">
         {/* ================= HEADER ================= */}
         <div className="data-slab relative overflow-hidden">
@@ -166,7 +166,7 @@ const RiddlesPage = () => {
           <div className="system-label mb-3">BRAIN TEASERS</div>
 
           <h1 className="text-4xl md:text-5xl font-bold uppercase tracking-tight mb-8">
-            RIDDLE<span className="text-primary">QUEST</span>
+            MISCELLANEOUS<span className="text-primary">QUEST</span>
           </h1>
 
           {/* Challenge Type Navigation */}
@@ -187,7 +187,7 @@ const RiddlesPage = () => {
               href="/riddles"
               className="px-4 py-2 bg-tertiary text-black font-mono font-bold uppercase border-brutal hover:bg-tertiary/80 transition"
             >
-              Riddles
+              Miscellaneous
             </Link>
           </div>
 
@@ -198,7 +198,7 @@ const RiddlesPage = () => {
                 <div className="font-mono text-3xl font-bold text-primary">
                   {riddles.length}
                 </div>
-                <div className="system-label mt-2">TOTAL RIDDLES</div>
+                <div className="system-label mt-2">TOTAL MISCELLANEOUS</div>
               </div>
               <div className="text-center">
                 <div className="font-mono text-3xl font-bold text-success">
@@ -222,11 +222,11 @@ const RiddlesPage = () => {
           </div>
         </div>
 
-        {/* ================= RIDDLES LIST ================= */}
+        {/* ================= MISCELLANEOUS LIST ================= */}
         <div>
           <div className="border-brutal bg-foreground text-background px-6 py-4 flex items-center justify-between">
             <h2 className="font-mono text-lg font-bold uppercase">
-              Available Riddles
+              Available Miscellaneous
             </h2>
           </div>
 

@@ -3,9 +3,9 @@ import mongoose, { Schema, Document } from "mongoose";
 export interface Feature extends Document {
   feature: string;
   type: "advanced" | "normal";
-  owningTeam?: mongoose.Types.ObjectId; // Reference to Team
+  owningTeam?: mongoose.Types.ObjectId; // Only for advanced features - single ownership
   initialPrice: number;
-  biddedPrice?: number; // The price that was actually bid for the feature
+  biddedPrice?: number; // The price that was actually bid for advanced features
   status: "bidding" | "owned" | "not_released" | "available" | "purchased";
   createdAt: Date;
   updatedAt: Date;

@@ -22,6 +22,7 @@ export async function DELETE(
     const questionsCollection = db.collection("questions");
     const debugChallengesCollection = db.collection("debugchallenges");
     const featuresCollection = db.collection("features");
+    const featurePurchasesCollection = db.collection("featurepurchases");
 
     // Check if team exists
     const team = await teamsCollection.findOne({ _id: new ObjectId(id) });
@@ -53,13 +54,18 @@ export async function DELETE(
       { $pull: { solvedBy: { team: new ObjectId(id) } } } as any
     );
 
-    // 4. Remove team from features' owningTeam
+    // 4. Remove team from features' owningTeam (for advanced features)
     await featuresCollection.updateMany(
       { owningTeam: new ObjectId(id) },
       { $unset: { owningTeam: 1 } }
     );
 
-    // 5. Delete the team
+    // 5. Remove team's feature purchases (for normal features)
+    await featurePurchasesCollection.deleteMany({
+      team: new ObjectId(id),
+    });
+
+    // 6. Delete the team
     await teamsCollection.deleteOne({ _id: new ObjectId(id) });
 
     return NextResponse.json({

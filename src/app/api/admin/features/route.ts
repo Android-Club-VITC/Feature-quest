@@ -14,17 +14,53 @@ export async function GET() {
     const featuresWithDetails = await Promise.all(
       features.map(async (feature) => {
         let owningTeamName = null;
-        if (feature.owningTeam) {
+        let purchasedByTeams: Array<{
+          id: string;
+          name: string;
+          purchasePrice: number;
+          purchasedAt: string;
+        }> = [];
+
+        if (feature.type === "advanced" && feature.owningTeam) {
+          // For advanced features, show single owning team
           const team = await teamsCollection.findOne({
             _id: feature.owningTeam,
           });
           owningTeamName = team ? team.name : null;
+        } else if (feature.type === "normal") {
+          // For normal features, show all teams that purchased it
+          const purchases = await db
+            .collection("featurepurchases")
+            .find({
+              feature: feature._id,
+            })
+            .toArray();
+
+          const teamIds = purchases.map((purchase) => purchase.team);
+          const teams = await teamsCollection
+            .find({
+              _id: { $in: teamIds },
+            })
+            .toArray();
+
+          purchasedByTeams = teams.map((team) => ({
+            id: team._id.toString(),
+            name: team.name,
+            purchasePrice:
+              purchases.find((p) => p.team.toString() === team._id.toString())
+                ?.purchasePrice || feature.initialPrice,
+            purchasedAt: purchases.find(
+              (p) => p.team.toString() === team._id.toString()
+            )?.purchasedAt,
+          }));
         }
+
         return {
           id: feature._id.toString(),
           feature: feature.feature,
           type: feature.type,
           owningTeam: owningTeamName,
+          purchasedByTeams: purchasedByTeams,
           initialPrice: feature.initialPrice,
           biddedPrice: feature.biddedPrice,
           status: feature.status,

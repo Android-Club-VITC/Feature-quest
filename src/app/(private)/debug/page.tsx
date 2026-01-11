@@ -73,7 +73,7 @@ const DebugPage = () => {
               href="/riddles"
               className="px-4 py-2 bg-tertiary text-black font-mono font-bold uppercase border-brutal hover:bg-tertiary/80 transition"
             >
-              Riddles
+              Miscellaneous
             </Link>
           </div>
         </div>

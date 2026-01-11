@@ -23,6 +23,12 @@ interface Feature {
   biddedPrice?: number;
   status: "bidding" | "owned" | "not_released" | "available" | "purchased";
   owningTeam?: string;
+  purchasedByTeams?: Array<{
+    id: string;
+    name: string;
+    purchasePrice: number;
+    purchasedAt: string;
+  }>;
   createdAt: string;
   updatedAt: string;
 }
@@ -90,14 +96,23 @@ export default function FeatureShopPage() {
     <div className="grid md:grid-cols-2 gap-6">
       {list.map((feature) => {
         const affordable = team && team.currentPoints >= feature.initialPrice;
-        const isOwnedByUserTeam = feature.owningTeam === team?.name;
+        const isOwnedByUserTeam =
+          feature.type === "advanced"
+            ? feature.owningTeam === team?.name
+            : feature.purchasedByTeams?.some(
+                (purchase) => purchase.name === team?.name
+              ) || false;
         const isOwned =
-          feature.status === "purchased" || feature.status === "owned";
+          feature.type === "advanced"
+            ? feature.status === "purchased" || feature.status === "owned"
+            : false; // Normal features are never "owned" in the single-ownership sense
         const isAvailable = feature.status === "available";
         const isBidding = feature.status === "bidding";
         const isNotReleased = feature.status === "not_released";
         const canPurchase =
-          isAvailable && !isOwned && affordable && feature.type === "normal";
+          feature.type === "advanced"
+            ? isAvailable && !isOwned && affordable
+            : isAvailable && !isOwnedByUserTeam && affordable; // Normal features can be purchased by multiple teams
 
         return (
           <div
@@ -121,7 +136,13 @@ export default function FeatureShopPage() {
                 : isBidding
                 ? "BIDDING"
                 : isAvailable
-                ? "AVAILABLE"
+                ? feature.type === "normal" &&
+                  feature.purchasedByTeams &&
+                  feature.purchasedByTeams.length > 0
+                  ? `${feature.purchasedByTeams.length} TEAM${
+                      feature.purchasedByTeams.length > 1 ? "S" : ""
+                    } OWN${feature.purchasedByTeams.length > 1 ? "" : "S"}`
+                  : "AVAILABLE"
                 : isNotReleased
                 ? "NOT RELEASED"
                 : "UNKNOWN"}
@@ -157,7 +178,7 @@ export default function FeatureShopPage() {
                 </span>
               </div>
 
-              {feature.owningTeam && (
+              {feature.type === "advanced" && feature.owningTeam && (
                 <div className="text-sm">
                   <span className="font-mono font-bold">OWNED BY:</span>{" "}
                   <span
@@ -172,6 +193,19 @@ export default function FeatureShopPage() {
                   </span>
                 </div>
               )}
+
+              {feature.type === "normal" &&
+                feature.purchasedByTeams &&
+                feature.purchasedByTeams.length > 0 && (
+                  <div className="text-sm">
+                    <span className="font-mono font-bold">PURCHASED BY:</span>{" "}
+                    <span className="font-mono text-foreground">
+                      {feature.purchasedByTeams.length} team
+                      {feature.purchasedByTeams.length > 1 ? "s" : ""}
+                      {isOwnedByUserTeam && " (including your team)"}
+                    </span>
+                  </div>
+                )}
 
               {feature.biddedPrice && (
                 <div className="text-sm">
@@ -188,7 +222,7 @@ export default function FeatureShopPage() {
 
               {isOwnedByUserTeam ? (
                 <span className="px-6 py-2 border-brutal bg-success text-success-foreground font-mono">
-                  YOUR TEAM OWNS
+                  {feature.type === "advanced" ? "YOUR TEAM OWNS" : "PURCHASED"}
                 </span>
               ) : isOwned ? (
                 <span className="px-6 py-2 border-brutal bg-muted text-muted-foreground font-mono">
@@ -198,7 +232,25 @@ export default function FeatureShopPage() {
                 <span className="px-6 py-2 border-brutal bg-warning text-warning-foreground font-mono">
                   BIDDING IN PROGRESS
                 </span>
-              ) : isAvailable && feature.type === "normal" ? (
+              ) : isAvailable ? (
+                feature.type === "normal" ? (
+                  // Normal features can be purchased by multiple teams
+                  affordable ? (
+                    <button
+                      onClick={() => handlePurchase(feature)}
+                      disabled={purchaseMutation.isPending}
+                      className="btn-primary disabled:opacity-50"
+                    >
+                      {purchaseMutation.isPending
+                        ? "PURCHASING..."
+                        : "PURCHASE"}
+                    </button>
+                  ) : (
+                    <span className="px-6 py-2 border-brutal bg-muted text-muted-foreground font-mono">
+                      INSUFFICIENT TOKENS
+                    </span>
+                  )
+                ) : // Advanced features follow single ownership
                 affordable ? (
                   <button
                     onClick={() => handlePurchase(feature)}

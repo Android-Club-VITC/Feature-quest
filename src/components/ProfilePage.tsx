@@ -591,7 +591,7 @@ const ProfilePage = ({ user }: { user: User }) => {
                 <div className="font-mono text-4xl font-bold text-accent">
                   {team.solvedRiddles?.length ?? 0}
                 </div>
-                <div className="system-label mt-2">RIDDLES SOLVED</div>
+                <div className="system-label mt-2">MISCELLANEOUS SOLVED</div>
               </div>
 
               <div className="p-6 text-center border-r-brutal">
@@ -652,12 +652,12 @@ const ProfilePage = ({ user }: { user: User }) => {
               </div>
             )}
 
-            {/* SOLVED RIDDLES LIST */}
+            {/* SOLVED MISCELLANEOUS LIST */}
             {team.solvedRiddles && team.solvedRiddles.length > 0 && (
               <div className="border-brutal border-t-0">
                 <div className="bg-foreground text-background px-6 py-4">
                   <h3 className="font-mono text-lg font-bold uppercase">
-                    SOLVED RIDDLES
+                    SOLVED MISCELLANEOUS
                   </h3>
                 </div>
                 <div className="p-6">
