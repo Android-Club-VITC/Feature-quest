@@ -621,28 +621,32 @@ const ProfilePage = ({ user }: { user: User }) => {
                 </div>
                 <div className="p-6">
                   <div className="grid gap-4">
-                    {questions
-                      .filter((q: Question) =>
-                        team.solvedQuestions.includes(q._id.toString())
-                      )
-                      .map((question: Question) => (
-                        <div
-                          key={question._id.toString()}
-                          className="flex items-center justify-between p-4 border-brutal bg-background"
-                        >
-                          <div>
-                            <div className="font-mono text-lg font-bold">
-                              {question.title}
+                    {Array.isArray(questions) &&
+                      questions
+                        .filter(
+                          (q: Question) =>
+                            q._id &&
+                            Array.isArray(team.solvedQuestions) &&
+                            team.solvedQuestions.includes(q._id.toString())
+                        )
+                        .map((question: Question) => (
+                          <div
+                            key={question._id?.toString() || Math.random()}
+                            className="flex items-center justify-between p-4 border-brutal bg-background"
+                          >
+                            <div>
+                              <div className="font-mono text-lg font-bold">
+                                {question.title}
+                              </div>
+                              <div className="text-sm text-muted-foreground">
+                                {question.points} tokens
+                              </div>
                             </div>
-                            <div className="text-sm text-muted-foreground">
-                              {question.points} tokens
+                            <div className="font-mono text-xl text-success">
+                              ✓
                             </div>
                           </div>
-                          <div className="font-mono text-xl text-success">
-                            ✓
-                          </div>
-                        </div>
-                      ))}
+                        ))}
                   </div>
                 </div>
               </div>
@@ -658,28 +662,32 @@ const ProfilePage = ({ user }: { user: User }) => {
                 </div>
                 <div className="p-6">
                   <div className="grid gap-4">
-                    {riddles
-                      .filter((r: Riddle) =>
-                        team.solvedRiddles.includes(r._id.toString())
-                      )
-                      .map((riddle: Riddle) => (
-                        <div
-                          key={riddle._id.toString()}
-                          className="flex items-center justify-between p-4 border-brutal bg-background"
-                        >
-                          <div>
-                            <div className="font-mono text-lg font-bold">
-                              {riddle.name}
+                    {Array.isArray(riddles) &&
+                      riddles
+                        .filter(
+                          (r: Riddle) =>
+                            r._id &&
+                            Array.isArray(team.solvedRiddles) &&
+                            team.solvedRiddles.includes(r._id.toString())
+                        )
+                        .map((riddle: Riddle) => (
+                          <div
+                            key={riddle._id?.toString() || Math.random()}
+                            className="flex items-center justify-between p-4 border-brutal bg-background"
+                          >
+                            <div>
+                              <div className="font-mono text-lg font-bold">
+                                {riddle.name}
+                              </div>
+                              <div className="text-sm text-muted-foreground">
+                                50 tokens
+                              </div>
                             </div>
-                            <div className="text-sm text-muted-foreground">
-                              50 tokens
+                            <div className="font-mono text-xl text-success">
+                              ✓
                             </div>
                           </div>
-                          <div className="font-mono text-xl text-success">
-                            ✓
-                          </div>
-                        </div>
-                      ))}
+                        ))}
                   </div>
                 </div>
               </div>
@@ -696,28 +704,34 @@ const ProfilePage = ({ user }: { user: User }) => {
                   </div>
                   <div className="p-6">
                     <div className="grid gap-4">
-                      {debugChallenges
-                        .filter((dc: DebugChallenge) =>
-                          team.solvedDebugChallenges.includes(dc._id.toString())
-                        )
-                        .map((challenge: DebugChallenge) => (
-                          <div
-                            key={challenge.id}
-                            className="flex items-center justify-between p-4 border-brutal bg-background"
-                          >
-                            <div>
-                              <div className="font-mono text-lg font-bold">
-                                {challenge.title}
+                      {Array.isArray(debugChallenges) &&
+                        debugChallenges
+                          .filter(
+                            (dc: DebugChallenge) =>
+                              dc._id &&
+                              Array.isArray(team.solvedDebugChallenges) &&
+                              team.solvedDebugChallenges.includes(
+                                dc._id.toString()
+                              )
+                          )
+                          .map((challenge: DebugChallenge) => (
+                            <div
+                              key={challenge.id}
+                              className="flex items-center justify-between p-4 border-brutal bg-background"
+                            >
+                              <div>
+                                <div className="font-mono text-lg font-bold">
+                                  {challenge.title}
+                                </div>
+                                <div className="text-sm text-muted-foreground">
+                                  {challenge.points} tokens
+                                </div>
                               </div>
-                              <div className="text-sm text-muted-foreground">
-                                {challenge.points} tokens
+                              <div className="font-mono text-xl text-success">
+                                ✓
                               </div>
                             </div>
-                            <div className="font-mono text-xl text-success">
-                              ✓
-                            </div>
-                          </div>
-                        ))}
+                          ))}
                     </div>
                   </div>
                 </div>
