@@ -14,8 +14,8 @@ interface Riddle {
   id: string;
   name: string;
   description: string;
-  points: string[];
-  resources: string;
+  points: number;
+  resources?: string;
   answer: string;
   solvedBy: string[];
 }

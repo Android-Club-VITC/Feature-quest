@@ -23,8 +23,8 @@ interface Riddle {
   id: string;
   name: string;
   description: string;
-  points: string[];
-  resources: string;
+  points: number;
+  resources?: string;
   answer: string;
   solvedBy: string[]; // team ids
 }
@@ -87,18 +87,16 @@ const AdminRiddlesPage = () => {
 
   const createRiddleMutation = useMutation({
     mutationFn: async (riddleData: typeof newRiddle) => {
-      const pointsArray = riddleData.points
-        ? riddleData.points
-            .split("\n")
-            .map((p) => p.trim())
-            .filter(Boolean)
-        : [];
+      const pointsNumber = Number(riddleData.points);
+      if (isNaN(pointsNumber) || pointsNumber < 0) {
+        throw new Error("Points must be a valid positive number");
+      }
       const response = await fetch("/api/admin/riddles", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           ...riddleData,
-          points: pointsArray,
+          points: pointsNumber,
         }),
       });
       if (!response.ok) throw new Error("Failed to create riddle");
@@ -129,18 +127,16 @@ const AdminRiddlesPage = () => {
       id: string;
       riddleData: typeof newRiddle;
     }) => {
-      const pointsArray = riddleData.points
-        ? riddleData.points
-            .split("\n")
-            .map((p) => p.trim())
-            .filter(Boolean)
-        : [];
+      const pointsNumber = Number(riddleData.points);
+      if (isNaN(pointsNumber) || pointsNumber < 0) {
+        throw new Error("Points must be a valid positive number");
+      }
       const response = await fetch(`/api/admin/riddles/${id}`, {
         method: "PUT",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           ...riddleData,
-          points: pointsArray,
+          points: pointsNumber,
         }),
       });
       if (!response.ok) throw new Error("Failed to update riddle");
@@ -201,8 +197,8 @@ const AdminRiddlesPage = () => {
     setNewRiddle({
       name: riddle.name,
       description: riddle.description,
-      points: riddle.points.join("\n"),
-      resources: riddle.resources,
+      points: riddle.points.toString(),
+      resources: riddle.resources || "",
       answer: riddle.answer,
     });
     setIsCreateDialogOpen(true);

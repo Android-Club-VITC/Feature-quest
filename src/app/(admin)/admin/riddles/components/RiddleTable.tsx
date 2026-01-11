@@ -25,8 +25,8 @@ interface Riddle {
   id: string;
   name: string;
   description: string;
-  points: string[];
-  resources: string;
+  points: number;
+  resources?: string;
   answer: string;
   solvedBy: string[];
 }
@@ -63,24 +63,7 @@ const RiddleTable: React.FC<RiddleTableProps> = ({
           riddles.map((riddle) => (
             <TableRow key={riddle.id}>
               <TableCell className="font-medium">{riddle.name}</TableCell>
-              <TableCell>
-                <div className="flex flex-wrap gap-1">
-                  {Array.isArray(riddle.points) && riddle.points.length > 0 ? (
-                    riddle.points.slice(0, 2).map((point, index) => (
-                      <Badge key={index} variant="outline">
-                        {point}
-                      </Badge>
-                    ))
-                  ) : (
-                    <span className="text-sm text-muted-foreground">None</span>
-                  )}
-                  {Array.isArray(riddle.points) && riddle.points.length > 2 && (
-                    <Badge variant="outline">
-                      +{riddle.points.length - 2} more
-                    </Badge>
-                  )}
-                </div>
-              </TableCell>
+              <TableCell>{riddle.points}</TableCell>
               <TableCell>
                 {riddle.resources ? (
                   <Badge variant="secondary">Available</Badge>

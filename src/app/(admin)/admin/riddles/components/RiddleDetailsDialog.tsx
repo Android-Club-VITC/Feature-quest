@@ -14,8 +14,8 @@ interface Riddle {
   id: string;
   name: string;
   description: string;
-  points: string[];
-  resources: string;
+  points: number;
+  resources?: string;
   answer: string;
   solvedBy: string[];
 }
@@ -60,19 +60,29 @@ const RiddleDetailsDialog: React.FC<RiddleDetailsDialogProps> = ({
                 <p className="text-sm font-medium text-muted-foreground">
                   Points
                 </p>
-                <div className="flex flex-wrap gap-1">
-                  {riddle.points.map((point, index) => (
-                    <Badge key={index} variant="outline">
-                      {point}
-                    </Badge>
-                  ))}
-                </div>
+                <Badge variant="outline">{riddle.points}</Badge>
               </div>
               <div>
                 <p className="text-sm font-medium text-muted-foreground">
                   Resources
                 </p>
-                <p className="text-sm">{riddle.resources || "None"}</p>
+                {riddle.resources ? (
+                  <a
+                    href={riddle.resources}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="text-sm text-blue-600 hover:text-blue-800 underline truncate block max-w-xs"
+                    title={riddle.resources}
+                  >
+                    {riddle.resources.length > 15
+                      ? riddle.resources.substring(0, 5) +
+                        "..." +
+                        riddle.resources.substring(riddle.resources.length - 5)
+                      : riddle.resources}
+                  </a>
+                ) : (
+                  <p className="text-sm text-muted-foreground">None</p>
+                )}
               </div>
               <div className="col-span-2">
                 <p className="text-sm font-medium text-muted-foreground">

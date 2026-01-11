@@ -14,8 +14,8 @@ interface Riddle {
   id: string;
   name: string;
   description: string;
-  points: string[];
-  resources: string;
+  points: number;
+  resources?: string;
   answer: string;
   solvedBy: string[];
 }
@@ -87,22 +87,9 @@ const TeamDetailsDialog: React.FC<TeamDetailsDialogProps> = ({
                         <div className="flex-1">
                           <p className="font-medium">{riddle.name}</p>
                           <div className="flex items-center gap-2 mt-1">
-                            <div className="flex flex-wrap gap-1">
-                              {riddle.points.slice(0, 2).map((point, index) => (
-                                <Badge
-                                  key={index}
-                                  variant="outline"
-                                  className="text-xs"
-                                >
-                                  {point}
-                                </Badge>
-                              ))}
-                              {riddle.points.length > 2 && (
-                                <Badge variant="outline" className="text-xs">
-                                  +{riddle.points.length - 2} more
-                                </Badge>
-                              )}
-                            </div>
+                            <Badge variant="outline" className="text-xs">
+                              {riddle.points} points
+                            </Badge>
                           </div>
                         </div>
                         <Badge variant="default">Solved</Badge>

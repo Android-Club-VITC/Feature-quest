@@ -5,7 +5,7 @@ import clientPromise from "@/src/lib/mongo";
 interface RiddleUpdateData {
   name?: string;
   description?: string;
-  points?: string[];
+  points?: number;
   resources?: string;
   answer?: string;
   updatedAt: Date;
@@ -37,8 +37,16 @@ export async function PUT(
 
     if (name !== undefined) updateData.name = name.trim();
     if (description !== undefined) updateData.description = description.trim();
-    if (points !== undefined)
-      updateData.points = Array.isArray(points) ? points : [];
+    if (points !== undefined) {
+      const pointsNumber = Number(points);
+      if (isNaN(pointsNumber) || pointsNumber < 0) {
+        return NextResponse.json(
+          { error: "Points must be a valid positive number" },
+          { status: 400 }
+        );
+      }
+      updateData.points = pointsNumber;
+    }
     if (resources !== undefined) updateData.resources = resources?.trim() || "";
     if (answer !== undefined) updateData.answer = answer.trim();
 

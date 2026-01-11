@@ -680,7 +680,7 @@ const ProfilePage = ({ user }: { user: User }) => {
                                 {riddle.name}
                               </div>
                               <div className="text-sm text-muted-foreground">
-                                50 tokens
+                                {riddle.points} tokens
                               </div>
                             </div>
                             <div className="font-mono text-xl text-success">

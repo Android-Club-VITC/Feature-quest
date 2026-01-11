@@ -17,8 +17,8 @@ interface Riddle {
   id: string;
   name: string;
   description: string;
-  points: string[];
-  resources: string;
+  points: number;
+  resources?: string;
   solved: boolean;
 }
 
@@ -251,7 +251,9 @@ const RiddlesPage = () => {
                             {riddle.name}
                           </h3>
                           <div className="flex items-center gap-4 mt-2">
-                            <span className="font-mono text-sm">50 TOKENS</span>
+                            <span className="font-mono text-sm">
+                              {riddle.points} TOKENS
+                            </span>
                           </div>
                         </div>
                       </div>
@@ -286,7 +288,9 @@ const RiddlesPage = () => {
                   {expandedRiddles.includes(riddle.id) && (
                     <div className="p-6 border-brutal bg-muted">
                       <div className="flex items-center gap-4 mb-6">
-                        <span className="font-mono font-bold">50 TOKENS</span>
+                        <span className="font-mono font-bold">
+                          {riddle.points} TOKENS
+                        </span>
                       </div>
 
                       <div className="space-y-6">
@@ -296,22 +300,6 @@ const RiddlesPage = () => {
                             {riddle.description}
                           </p>
                         </div>
-
-                        {riddle.points && riddle.points.length > 0 && (
-                          <div>
-                            <div className="system-label mb-2">HINTS</div>
-                            <div className="space-y-2">
-                              {riddle.points.map((hint, i) => (
-                                <div
-                                  key={i}
-                                  className="p-3 border-brutal bg-background"
-                                >
-                                  <p className="text-sm">{hint}</p>
-                                </div>
-                              ))}
-                            </div>
-                          </div>
-                        )}
 
                         {riddle.resources && (
                           <div>

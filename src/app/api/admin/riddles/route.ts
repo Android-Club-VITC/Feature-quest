@@ -15,7 +15,7 @@ export async function GET() {
       id: riddle._id.toString(),
       name: riddle.name,
       description: riddle.description,
-      points: riddle.points || [],
+      points: riddle.points || 0,
       resources: riddle.resources,
       answer: riddle.answer,
       solvedBy: (riddle.solvedBy || []).map((id: mongoose.Types.ObjectId) =>
@@ -38,9 +38,17 @@ export async function POST(request: Request) {
     const { name, description, points, resources, answer } =
       await request.json();
 
-    if (!name || !description || !points || !answer) {
+    if (!name || !description || points === undefined || !answer) {
       return NextResponse.json(
-        { error: "All fields are required" },
+        { error: "Name, description, points, and answer are required" },
+        { status: 400 }
+      );
+    }
+
+    const pointsNumber = Number(points);
+    if (isNaN(pointsNumber) || pointsNumber < 0) {
+      return NextResponse.json(
+        { error: "Points must be a valid positive number" },
         { status: 400 }
       );
     }
@@ -61,7 +69,7 @@ export async function POST(request: Request) {
     const newRiddle = {
       name: name.trim(),
       description: description.trim(),
-      points: Array.isArray(points) ? points : [],
+      points: pointsNumber,
       resources: resources?.trim() || "",
       answer: answer.trim(),
       solvedBy: [],

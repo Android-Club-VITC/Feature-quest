@@ -97,8 +97,10 @@ const CreateEditRiddleDialog: React.FC<CreateEditRiddleDialogProps> = ({
             <Label htmlFor="points" className="text-right">
               Points
             </Label>
-            <Textarea
+            <Input
               id="points"
+              type="number"
+              min="0"
               value={riddle.points}
               onChange={(e) =>
                 setRiddle((prev) => ({
@@ -107,7 +109,7 @@ const CreateEditRiddleDialog: React.FC<CreateEditRiddleDialogProps> = ({
                 }))
               }
               className="col-span-3"
-              placeholder="Points (one per line)"
+              placeholder="Points value (e.g., 50)"
             />
           </div>
           <div className="grid grid-cols-4 items-center gap-4">
