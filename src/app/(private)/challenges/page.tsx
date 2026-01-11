@@ -240,9 +240,6 @@ const ChallengesPage = () => {
                             {question.title}
                           </h3>
                           <div className="flex items-center gap-4 mt-2">
-                            <Badge variant="outline" className="border-brutal">
-                              {question.category}
-                            </Badge>
                             <span className="font-mono text-sm">
                               {question.points} POINTS
                             </span>
@@ -280,9 +277,6 @@ const ChallengesPage = () => {
                   {expandedQuestions.includes(question.id) && (
                     <div className="p-6 border-brutal bg-muted">
                       <div className="flex items-center gap-4 mb-6">
-                        <Badge variant="outline" className="border-brutal">
-                          {question.category}
-                        </Badge>
                         <span className="font-mono font-bold">
                           {question.points} POINTS
                         </span>
