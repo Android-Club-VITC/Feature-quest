@@ -69,6 +69,12 @@ const AdminNav: React.FC<AdminNavProps> = ({
         >
           <Link href="/admin/features">Features</Link>
         </Button>
+        <Button
+          variant={isActive("/admin/riddles") ? "default" : "outline"}
+          asChild
+        >
+          <Link href="/admin/riddles">Riddles</Link>
+        </Button>
       </div>
       <div className="md:hidden">
         <Button
@@ -127,6 +133,14 @@ const AdminNav: React.FC<AdminNavProps> = ({
               onClick={() => setIsMenuOpen(false)}
             >
               <Link href="/admin/features">Features</Link>
+            </Button>
+            <Button
+              variant={isActive("/admin/riddles") ? "default" : "outline"}
+              asChild
+              className="justify-start"
+              onClick={() => setIsMenuOpen(false)}
+            >
+              <Link href="/admin/riddles">Riddles</Link>
             </Button>
           </div>
         </div>

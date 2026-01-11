@@ -35,10 +35,18 @@ const ChallengesPage = () => {
     enabled: !!session?.user,
   });
 
-  const { data: questions = [], isLoading } = useQuery({
+  const {
+    data: questions = [],
+    isLoading,
+    error,
+  } = useQuery({
     queryKey: ["questions"],
     queryFn: async (): Promise<Question[]> => {
       const response = await fetch("/api/questions");
+
+      if (response.status === 400) {
+        throw new Error("TEAM_NOT_VERIFIED");
+      }
 
       if (!response.ok) {
         throw new Error("Failed to fetch questions");
@@ -48,7 +56,7 @@ const ChallengesPage = () => {
 
       return Array.isArray(data?.questions) ? data.questions : [];
     },
-    enabled: !!userTeam,
+    enabled: !!userTeam && userTeam.isVerified,
   });
 
   const submitMutation = useMutation({
@@ -103,11 +111,47 @@ const ChallengesPage = () => {
     );
   };
 
+  if (!userTeam?.isVerified) {
+    return (
+      <PageLayout watermark="CHALLENGES" sectionIndex="01">
+        <div className="flex items-center justify-center py-20">
+          <div className="text-center font-mono text-lg">
+            Please wait, your team is not verified.
+          </div>
+        </div>
+      </PageLayout>
+    );
+  }
+
   if (isLoading) {
     return (
       <PageLayout watermark="CHALLENGES" sectionIndex="01">
         <div className="flex items-center justify-center py-20">
           <div className="text-muted-foreground">Loading challenges...</div>
+        </div>
+      </PageLayout>
+    );
+  }
+
+  if (error?.message === "TEAM_NOT_VERIFIED") {
+    return (
+      <PageLayout watermark="CHALLENGES" sectionIndex="01">
+        <div className="flex items-center justify-center py-20">
+          <div className="text-center font-mono text-lg">
+            Please wait, your team is not verified.
+          </div>
+        </div>
+      </PageLayout>
+    );
+  }
+
+  if (error) {
+    return (
+      <PageLayout watermark="CHALLENGES" sectionIndex="01">
+        <div className="flex items-center justify-center py-20">
+          <div className="text-center font-mono text-red-500">
+            SYSTEM ERROR — FAILED TO LOAD
+          </div>
         </div>
       </PageLayout>
     );
@@ -159,12 +203,20 @@ const ChallengesPage = () => {
             <h2 className="font-mono text-lg font-bold uppercase">
               Available Challenges
             </h2>
-            <Button
-              className="border-brutal bg-amber-50 font-black text-black hover:bg-amber-100"
-              onClick={() => window.location.href = '/debug'}
-            >
-              Debug Challenges
-            </Button>
+            <div className="flex gap-2">
+              <Button
+                className="border-brutal bg-amber-50 font-black text-black hover:bg-amber-100"
+                onClick={() => (window.location.href = "/riddles")}
+              >
+                Brain Riddles
+              </Button>
+              <Button
+                className="border-brutal bg-amber-50 font-black text-black hover:bg-amber-100"
+                onClick={() => (window.location.href = "/debug")}
+              >
+                Debug Challenges
+              </Button>
+            </div>
           </div>
 
           <div className="border-x-brutal border-b-brutal">

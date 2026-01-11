@@ -62,7 +62,7 @@ export async function POST(
         { status: 403 }
       );
     }
-
+    console.log("Submitting code to debug server for challenge ID:", id);
     // Call the debug platform server
     const debugServerUrl = process.env.DEBUG_SERVER_URL;
     if (!debugServerUrl) {
@@ -80,7 +80,7 @@ export async function POST(
         submittedCode: code,
       }),
     });
-
+    console.log("Debug server response status:", response.status);
     if (!response.ok) {
       const error = await response.text();
       return NextResponse.json(

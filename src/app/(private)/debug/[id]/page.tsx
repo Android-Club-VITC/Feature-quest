@@ -31,7 +31,11 @@ const DebugChallengePage = () => {
   const [output, setOutput] = useState("");
   const [isRunning, setIsRunning] = useState(false);
 
-  const { data: challenge, isLoading, error } = useQuery({
+  const {
+    data: challenge,
+    isLoading,
+    error,
+  } = useQuery({
     queryKey: ["debug-challenge", id],
     queryFn: async (): Promise<DebugChallenge> => {
       const res = await fetch(`/api/debug-challenges/${id}`);
@@ -93,7 +97,6 @@ const DebugChallengePage = () => {
   return (
     <PageLayout watermark="DEBUG" sectionIndex="03">
       <div className="space-y-10">
-
         {/* HEADER */}
         <div className="data-slab">
           <div className="system-label mb-2">ACTIVE DEBUG TASK</div>
@@ -131,7 +134,6 @@ const DebugChallengePage = () => {
 
         {/* EDITOR */}
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-0 border-brutal">
-
           {/* DETAILS */}
           <div className="p-8 border-r-brutal">
             <div className="system-label mb-3">TEST DATA</div>
