@@ -56,7 +56,7 @@ interface Riddle {
 }
 
 interface DebugChallenge {
-  id: string;
+  _id: string;
   title: string;
   language: string;
   description: string;
@@ -755,7 +755,7 @@ const ProfilePage = ({ user }: { user: User }) => {
                         )
                         .map((challenge: DebugChallenge) => (
                           <div
-                            key={challenge.id}
+                            key={challenge._id}
                             className="flex items-center justify-between p-4 border-brutal bg-background"
                           >
                             <div>
