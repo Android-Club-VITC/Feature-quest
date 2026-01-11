@@ -612,14 +612,14 @@ const ProfilePage = ({ user }: { user: User }) => {
             </div>
 
             {/* SOLVED CHALLENGES LIST */}
-            {team.solvedQuestions && team.solvedQuestions.length > 0 && (
-              <div className="border-brutal border-t-0">
-                <div className="bg-foreground text-background px-6 py-4">
-                  <h3 className="font-mono text-lg font-bold uppercase">
-                    SOLVED CHALLENGES
-                  </h3>
-                </div>
-                <div className="p-6">
+            <div className="border-brutal border-t-0">
+              <div className="bg-foreground text-background px-6 py-4">
+                <h3 className="font-mono text-lg font-bold uppercase">
+                  SOLVED CHALLENGES
+                </h3>
+              </div>
+              <div className="p-6">
+                {team.solvedQuestions && team.solvedQuestions.length > 0 ? (
                   <div className="grid gap-4">
                     {Array.isArray(questions) &&
                       questions
@@ -648,19 +648,23 @@ const ProfilePage = ({ user }: { user: User }) => {
                           </div>
                         ))}
                   </div>
-                </div>
+                ) : (
+                  <div className="text-center text-muted-foreground py-8">
+                    No challenges solved yet
+                  </div>
+                )}
               </div>
-            )}
+            </div>
 
             {/* SOLVED MISCELLANEOUS LIST */}
-            {team.solvedRiddles && team.solvedRiddles.length > 0 && (
-              <div className="border-brutal border-t-0">
-                <div className="bg-foreground text-background px-6 py-4">
-                  <h3 className="font-mono text-lg font-bold uppercase">
-                    SOLVED MISCELLANEOUS
-                  </h3>
-                </div>
-                <div className="p-6">
+            <div className="border-brutal border-t-0">
+              <div className="bg-foreground text-background px-6 py-4">
+                <h3 className="font-mono text-lg font-bold uppercase">
+                  SOLVED MISCELLANEOUS
+                </h3>
+              </div>
+              <div className="p-6">
+                {team.solvedRiddles && team.solvedRiddles.length > 0 ? (
                   <div className="grid gap-4">
                     {Array.isArray(riddles) &&
                       riddles
@@ -689,53 +693,61 @@ const ProfilePage = ({ user }: { user: User }) => {
                           </div>
                         ))}
                   </div>
-                </div>
+                ) : (
+                  <div className="text-center text-muted-foreground py-8">
+                    No miscellaneous challenges solved yet
+                  </div>
+                )}
               </div>
-            )}
+            </div>
 
             {/* SOLVED DEBUG CHALLENGES LIST */}
-            {team.solvedDebugChallenges &&
-              team.solvedDebugChallenges.length > 0 && (
-                <div className="border-brutal border-t-0">
-                  <div className="bg-foreground text-background px-6 py-4">
-                    <h3 className="font-mono text-lg font-bold uppercase">
-                      SOLVED DEBUG CHALLENGES
-                    </h3>
-                  </div>
-                  <div className="p-6">
-                    <div className="grid gap-4">
-                      {Array.isArray(debugChallenges) &&
-                        debugChallenges
-                          .filter(
-                            (dc: DebugChallenge) =>
-                              dc._id &&
-                              Array.isArray(team.solvedDebugChallenges) &&
-                              team.solvedDebugChallenges.includes(
-                                dc._id.toString()
-                              )
-                          )
-                          .map((challenge: DebugChallenge) => (
-                            <div
-                              key={challenge.id}
-                              className="flex items-center justify-between p-4 border-brutal bg-background"
-                            >
-                              <div>
-                                <div className="font-mono text-lg font-bold">
-                                  {challenge.title}
-                                </div>
-                                <div className="text-sm text-muted-foreground">
-                                  {challenge.points} tokens
-                                </div>
+            <div className="border-brutal border-t-0">
+              <div className="bg-foreground text-background px-6 py-4">
+                <h3 className="font-mono text-lg font-bold uppercase">
+                  SOLVED DEBUG CHALLENGES
+                </h3>
+              </div>
+              <div className="p-6">
+                {team.solvedDebugChallenges &&
+                team.solvedDebugChallenges.length > 0 ? (
+                  <div className="grid gap-4">
+                    {Array.isArray(debugChallenges) &&
+                      debugChallenges
+                        .filter(
+                          (dc: DebugChallenge) =>
+                            dc._id &&
+                            Array.isArray(team.solvedDebugChallenges) &&
+                            team.solvedDebugChallenges.includes(
+                              dc._id.toString()
+                            )
+                        )
+                        .map((challenge: DebugChallenge) => (
+                          <div
+                            key={challenge.id}
+                            className="flex items-center justify-between p-4 border-brutal bg-background"
+                          >
+                            <div>
+                              <div className="font-mono text-lg font-bold">
+                                {challenge.title}
                               </div>
-                              <div className="font-mono text-xl text-success">
-                                ✓
+                              <div className="text-sm text-muted-foreground">
+                                {challenge.points} tokens
                               </div>
                             </div>
-                          ))}
-                    </div>
+                            <div className="font-mono text-xl text-success">
+                              ✓
+                            </div>
+                          </div>
+                        ))}
                   </div>
-                </div>
-              )}
+                ) : (
+                  <div className="text-center text-muted-foreground py-8">
+                    No debug challenges solved yet
+                  </div>
+                )}
+              </div>
+            </div>
           </>
         )}
       </div>

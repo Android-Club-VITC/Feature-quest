@@ -36,10 +36,10 @@ export async function GET() {
       id.toString()
     );
     const riddlesWithStatus = riddles.map((r) => ({
-      id: r._id.toString(),
+      _id: r._id.toString(),
       name: r.name,
       description: r.description,
-      points: r.points || [],
+      points: r.points,
       resources: r.resources,
       solved: solvedRiddleIds.includes(r._id.toString()),
     }));
