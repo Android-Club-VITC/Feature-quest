@@ -242,7 +242,10 @@ export async function PUT(request: Request) {
       // Deduct points
       await teamsCollection.updateOne(
         { _id: new ObjectId(owningTeam) },
-        { $inc: { currentPoints: -bidPoints }, $set: { updatedAt: new Date() } }
+        {
+          $inc: { currentPoints: -bidPoints, pointsEarned: bidPoints },
+          $set: { updatedAt: new Date() },
+        }
       );
 
       updateData.owningTeam = new ObjectId(owningTeam);
