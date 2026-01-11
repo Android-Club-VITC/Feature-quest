@@ -98,8 +98,13 @@ export async function POST(
 
     // Testcases passed - calculate partial score based on similarity
     const maxPoints = challenge.points;
-    const similarityScore = result.similarity?.score || 0;
-    const earnedPoints = Math.round((similarityScore / 100) * maxPoints);
+    let similarityScore = result.similarity?.score || 0;
+    const similarityThreshold = result.similarity?.threshold || 70;
+
+    if (similarityScore < similarityThreshold) {
+      similarityScore = similarityScore * 0.9;
+    }
+    const earnedPoints = Math.round((maxPoints * similarityScore) / 100);
 
     // Update team's score and add to solvedDebugChallenges
     await teamsCollection.updateOne(
