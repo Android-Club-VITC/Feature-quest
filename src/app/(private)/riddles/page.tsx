@@ -124,7 +124,7 @@ const RiddlesPage = () => {
     return (
       <PageLayout watermark="RIDDLES" sectionIndex="02">
         <div className="flex items-center justify-center py-20">
-          <div className="text-muted-foreground">Loading riddles...</div>
+          <div className="text-muted-foreground">Loading...</div>
         </div>
       </PageLayout>
     );
@@ -275,7 +275,7 @@ const RiddlesPage = () => {
                               </>
                             ) : (
                               <>
-                                VIEW RIDDLE
+                                VIEW
                                 <ChevronDown className="ml-2 h-4 w-4" />
                               </>
                             )}
@@ -363,7 +363,7 @@ const RiddlesPage = () => {
               ))
             ) : (
               <div className="p-8 text-center text-muted-foreground">
-                No riddles available at this time.
+                Nothing available at this time.
               </div>
             )}
           </div>
