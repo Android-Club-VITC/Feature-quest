@@ -83,73 +83,81 @@ const LeaderBoardPage = () => {
     <PageLayout watermark="LEADERBOARD" sectionIndex="02">
       <div className="space-y-8">
         {/* Page Header */}
-        <div className="flex items-end justify-between border-b-brutal pb-6">
+        <div className="flex flex-col md:flex-row md:items-end md:justify-between border-b-brutal pb-6 gap-4">
           <div className="flex items-center gap-4">
             <TrophyIcon size={48} />
             <div>
               <div className="system-label mb-2 text-secondary">
                 LIVE STANDINGS
               </div>
-              <h1 className="font-bold text-4xl md:text-5xl uppercase tracking-tight">
+              <h1 className="font-bold text-3xl md:text-4xl lg:text-5xl uppercase tracking-tight">
                 Leaderboard
               </h1>
             </div>
           </div>
-          <div className="font-mono text-sm text-muted-foreground bg-blue-200/70 px-3 py-2 border-brutal">
+          <div className="font-mono text-sm text-muted-foreground bg-blue-200/70 px-3 py-2 border-brutal self-start md:self-auto">
             UPDATED: {new Date().toLocaleTimeString("en-US", { hour12: false })}
           </div>
         </div>
 
         {/* Leaderboard Table */}
-        <div className="border-brutal">
-          {/* Header */}
-          <div className="grid grid-cols-[60px_1fr_80px_60px_60px_60px_80px_80px] items-center bg-foreground text-background px-4 py-3">
-            <span className="system-label text-tertiary">RANK</span>
-            <span className="system-label text-background/70 pl-4">TEAM</span>
-            <span className="system-label text-background/70 text-center">
-              TOTAL
-            </span>
-            <span className="system-label text-primary text-center">CTF</span>
-            <span className="system-label text-secondary text-center">RDL</span>
-            <span className="system-label text-tertiary text-center">DBG</span>
-            <span className="system-label text-accent text-center">CUR</span>
-            <span className="system-label text-success text-center">TOT</span>
-          </div>
+        <div className="border-brutal overflow-x-auto">
+          <div className="min-w-[600px]">
+            {/* Header */}
+            <div className="grid grid-cols-[60px_1fr_80px_60px_60px_60px_80px_80px] items-center bg-foreground text-background px-4 py-3">
+              <span className="system-label text-tertiary">RANK</span>
+              <span className="system-label text-background/70 pl-4">TEAM</span>
+              <span className="system-label text-background/70 text-center">
+                TOTAL
+              </span>
+              <span className="system-label text-primary text-center">CTF</span>
+              <span className="system-label text-secondary text-center">
+                RDL
+              </span>
+              <span className="system-label text-tertiary text-center">
+                DBG
+              </span>
+              <span className="system-label text-accent text-center">CUR</span>
+              <span className="system-label text-success text-center">TOT</span>
+            </div>
 
-          {/* Rows */}
-          <div>
-            {(data ?? []).length > 0 ? (
-              (data ?? []).map((entry) => (
-                <LeaderboardRow
-                  key={entry.rank}
-                  rank={entry.rank}
-                  teamName={entry.name}
-                  totalSolved={entry.totalSolved}
-                  questionsSolved={entry.questionsSolved}
-                  riddlesSolved={entry.riddlesSolved}
-                  debugSolved={entry.debugSolved}
-                  currentPoints={entry.currentPoints}
-                  totalPoints={entry.pointsEarned}
-                  isCurrentUser={userTeam?.id === entry.id}
-                />
-              ))
-            ) : (
-              <div className="p-12 text-center font-mono text-muted-foreground">
-                NO PARTICIPANTS YET
-              </div>
-            )}
+            {/* Rows */}
+            <div>
+              {(data ?? []).length > 0 ? (
+                (data ?? []).map((entry) => (
+                  <LeaderboardRow
+                    key={entry.rank}
+                    rank={entry.rank}
+                    teamName={entry.name}
+                    totalSolved={entry.totalSolved}
+                    questionsSolved={entry.questionsSolved}
+                    riddlesSolved={entry.riddlesSolved}
+                    debugSolved={entry.debugSolved}
+                    currentPoints={entry.currentPoints}
+                    totalPoints={entry.pointsEarned}
+                    isCurrentUser={userTeam?.id === entry.id}
+                  />
+                ))
+              ) : (
+                <div className="p-12 text-center font-mono text-muted-foreground">
+                  NO PARTICIPANTS YET
+                </div>
+              )}
+            </div>
           </div>
         </div>
 
         {/* Stats Footer */}
-        <div className="grid grid-cols-2 gap-0 border-brutal">
-          <div className="p-6 border-r-brutal bg-surface-highlight">
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-0 border-brutal">
+          <div className="p-6 border-b md:border-b-0 md:border-r-brutal bg-surface-highlight">
             <div className="system-label mb-2">TOTAL PARTICIPANTS</div>
-            <div className="font-mono text-5xl font-bold">{data?.length}</div>
+            <div className="font-mono text-4xl md:text-5xl font-bold">
+              {data?.length}
+            </div>
           </div>
           <div className="p-6">
             <div className="system-label mb-2">YOUR POSITION</div>
-            <div className="font-mono text-5xl font-bold text-primary">
+            <div className="font-mono text-4xl md:text-5xl font-bold text-primary">
               {data && userTeam
                 ? (() => {
                     const idx = data.findIndex(
