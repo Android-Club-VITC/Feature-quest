@@ -84,7 +84,7 @@ export default function TeamsAdminPage() {
       const data = await response.json();
 
       if (response.ok) {
-        setTeams(data.teams);
+        setTeams(Array.isArray(data.teams) ? data.teams : []);
       } else {
         toast.error(data.error || "Failed to fetch teams");
       }

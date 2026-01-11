@@ -64,7 +64,7 @@ const AdminRiddlesPage = () => {
   const isLoading = riddlesLoading || teamsLoading;
 
   // Create a map of team IDs to team names for display
-  const teamMap = new Map(teams?.map((team) => [team.id, team.name]) || []);
+  const teamMap = new Map(Array.isArray(teams) ? teams.map((team) => [team.id, team.name]) : []);
 
   // Create riddle form state
   const [isCreateDialogOpen, setIsCreateDialogOpen] = useState(false);
