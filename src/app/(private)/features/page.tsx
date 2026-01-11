@@ -36,6 +36,9 @@ interface Feature {
 export default function FeatureShopPage() {
   const queryClient = useQueryClient();
   const [confirmPurchase, setConfirmPurchase] = useState<Feature | null>(null);
+  const [pendingPurchases, setPendingPurchases] = useState<Set<string>>(
+    new Set()
+  );
 
   const { data: team } = useQuery({
     queryKey: ["user-team"],
@@ -72,6 +75,13 @@ export default function FeatureShopPage() {
     onError: (error: Error) => {
       toast.error(error.message);
     },
+    onSettled: (_, __, variables) => {
+      setPendingPurchases((prev) => {
+        const newSet = new Set(prev);
+        newSet.delete(variables);
+        return newSet;
+      });
+    },
   });
 
   const handlePurchase = (feature: Feature) => {
@@ -84,6 +94,7 @@ export default function FeatureShopPage() {
 
   const confirmPurchaseAction = () => {
     if (confirmPurchase) {
+      setPendingPurchases((prev) => new Set(prev).add(confirmPurchase.id));
       purchaseMutation.mutate(confirmPurchase.id);
       setConfirmPurchase(null);
     }
@@ -238,10 +249,10 @@ export default function FeatureShopPage() {
                   affordable ? (
                     <button
                       onClick={() => handlePurchase(feature)}
-                      disabled={purchaseMutation.isPending}
+                      disabled={pendingPurchases.has(feature.id)}
                       className="btn-primary disabled:opacity-50"
                     >
-                      {purchaseMutation.isPending
+                      {pendingPurchases.has(feature.id)
                         ? "PURCHASING..."
                         : "PURCHASE"}
                     </button>
@@ -254,10 +265,12 @@ export default function FeatureShopPage() {
                 affordable ? (
                   <button
                     onClick={() => handlePurchase(feature)}
-                    disabled={purchaseMutation.isPending}
+                    disabled={pendingPurchases.has(feature.id)}
                     className="btn-primary disabled:opacity-50"
                   >
-                    {purchaseMutation.isPending ? "PURCHASING..." : "PURCHASE"}
+                    {pendingPurchases.has(feature.id)
+                      ? "PURCHASING..."
+                      : "PURCHASE"}
                   </button>
                 ) : (
                   <span className="px-6 py-2 border-brutal bg-muted text-muted-foreground font-mono">
@@ -362,14 +375,22 @@ export default function FeatureShopPage() {
           </AlertDialogHeader>
           <AlertDialogFooter className="flex-col gap-4 sm:flex-col">
             <AlertDialogCancel
-              disabled={purchaseMutation.isPending}
+              disabled={
+                confirmPurchase
+                  ? pendingPurchases.has(confirmPurchase.id)
+                  : false
+              }
               className="border-brutal bg-muted text-muted-foreground font-mono uppercase hover:bg-muted/80 w-full"
             >
               CANCEL
             </AlertDialogCancel>
             <AlertDialogAction
               onClick={confirmPurchaseAction}
-              disabled={purchaseMutation.isPending}
+              disabled={
+                confirmPurchase
+                  ? pendingPurchases.has(confirmPurchase.id)
+                  : false
+              }
               className="border-brutal font-mono uppercase hover:opacity-90 w-full"
               style={{
                 backgroundColor: "#00d4ff",
@@ -377,7 +398,7 @@ export default function FeatureShopPage() {
                 border: "3px solid #000",
               }}
             >
-              {purchaseMutation.isPending
+              {confirmPurchase && pendingPurchases.has(confirmPurchase.id)
                 ? "PURCHASING..."
                 : "CONFIRM PURCHASE"}
             </AlertDialogAction>

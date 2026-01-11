@@ -36,7 +36,7 @@ export async function GET() {
       id.toString()
     );
     const questionsWithStatus = questions.map((q) => ({
-      _id: q._id.toString(),
+      id: q._id.toString(),
       title: q.title,
       description: q.description,
       objective: q.objective,

@@ -36,7 +36,7 @@ export async function GET() {
       id.toString()
     );
     const riddlesWithStatus = riddles.map((r) => ({
-      _id: r._id.toString(),
+      id: r._id.toString(),
       name: r.name,
       description: r.description,
       points: r.points,
