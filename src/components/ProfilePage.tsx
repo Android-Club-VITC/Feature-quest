@@ -50,6 +50,39 @@ const ProfilePage = ({ user }: { user: User }) => {
     queryFn: fetchUserTeam,
   });
 
+  const { data: questions = [] } = useQuery({
+    queryKey: ["questions"],
+    queryFn: async () => {
+      const response = await fetch("/api/questions");
+      if (!response.ok) throw new Error("Failed to fetch questions");
+      const data = await response.json();
+      return data.questions || [];
+    },
+    enabled: !!team,
+  });
+
+  const { data: riddles = [] } = useQuery({
+    queryKey: ["riddles"],
+    queryFn: async () => {
+      const response = await fetch("/api/riddles");
+      if (!response.ok) throw new Error("Failed to fetch riddles");
+      const data = await response.json();
+      return data.riddles || [];
+    },
+    enabled: !!team,
+  });
+
+  const { data: debugChallenges = [] } = useQuery({
+    queryKey: ["debug-challenges"],
+    queryFn: async () => {
+      const response = await fetch("/api/debug-challenges");
+      if (!response.ok) throw new Error("Failed to fetch debug challenges");
+      const data = await response.json();
+      return data.debugChallenges || [];
+    },
+    enabled: !!team,
+  });
+
   const queryClient = useQueryClient();
 
   // States for dialogs
@@ -574,6 +607,114 @@ const ProfilePage = ({ user }: { user: User }) => {
                 <div className="system-label mt-2">TOTAL SOLVED</div>
               </div>
             </div>
+
+            {/* SOLVED CHALLENGES LIST */}
+            {team.solvedQuestions && team.solvedQuestions.length > 0 && (
+              <div className="border-brutal border-t-0">
+                <div className="bg-foreground text-background px-6 py-4">
+                  <h3 className="font-mono text-lg font-bold uppercase">
+                    SOLVED CHALLENGES
+                  </h3>
+                </div>
+                <div className="p-6">
+                  <div className="grid gap-4">
+                    {questions
+                      .filter((q) => team.solvedQuestions.includes(q.id))
+                      .map((question) => (
+                        <div
+                          key={question.id}
+                          className="flex items-center justify-between p-4 border-brutal bg-background"
+                        >
+                          <div>
+                            <div className="font-mono text-lg font-bold">
+                              {question.title}
+                            </div>
+                            <div className="text-sm text-muted-foreground">
+                              {question.points} tokens
+                            </div>
+                          </div>
+                          <div className="font-mono text-xl text-success">
+                            ✓
+                          </div>
+                        </div>
+                      ))}
+                  </div>
+                </div>
+              </div>
+            )}
+
+            {/* SOLVED RIDDLES LIST */}
+            {team.solvedRiddles && team.solvedRiddles.length > 0 && (
+              <div className="border-brutal border-t-0">
+                <div className="bg-foreground text-background px-6 py-4">
+                  <h3 className="font-mono text-lg font-bold uppercase">
+                    SOLVED RIDDLES
+                  </h3>
+                </div>
+                <div className="p-6">
+                  <div className="grid gap-4">
+                    {riddles
+                      .filter((r) => team.solvedRiddles.includes(r.id))
+                      .map((riddle) => (
+                        <div
+                          key={riddle.id}
+                          className="flex items-center justify-between p-4 border-brutal bg-background"
+                        >
+                          <div>
+                            <div className="font-mono text-lg font-bold">
+                              {riddle.name}
+                            </div>
+                            <div className="text-sm text-muted-foreground">
+                              50 tokens
+                            </div>
+                          </div>
+                          <div className="font-mono text-xl text-success">
+                            ✓
+                          </div>
+                        </div>
+                      ))}
+                  </div>
+                </div>
+              </div>
+            )}
+
+            {/* SOLVED DEBUG CHALLENGES LIST */}
+            {team.solvedDebugChallenges &&
+              team.solvedDebugChallenges.length > 0 && (
+                <div className="border-brutal border-t-0">
+                  <div className="bg-foreground text-background px-6 py-4">
+                    <h3 className="font-mono text-lg font-bold uppercase">
+                      SOLVED DEBUG CHALLENGES
+                    </h3>
+                  </div>
+                  <div className="p-6">
+                    <div className="grid gap-4">
+                      {debugChallenges
+                        .filter((dc) =>
+                          team.solvedDebugChallenges.includes(dc._id)
+                        )
+                        .map((challenge) => (
+                          <div
+                            key={challenge.id}
+                            className="flex items-center justify-between p-4 border-brutal bg-background"
+                          >
+                            <div>
+                              <div className="font-mono text-lg font-bold">
+                                {challenge.title}
+                              </div>
+                              <div className="text-sm text-muted-foreground">
+                                {challenge.points} tokens
+                              </div>
+                            </div>
+                            <div className="font-mono text-xl text-success">
+                              ✓
+                            </div>
+                          </div>
+                        ))}
+                    </div>
+                  </div>
+                </div>
+              )}
           </>
         )}
       </div>

@@ -3,18 +3,11 @@
 import { QueryProvider } from "@/src/components/QueryProvider";
 import {
   fetchTeamsLeaderBoard,
-  TeamLeaderboardItem,
+ 
 } from "@/src/services/FetchLeaderBoard";
 import { fetchUserTeam } from "@/src/services/FetchUserTeam";
 import { useQuery } from "@tanstack/react-query";
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from "@/src/components/ui/table";
+
 import {
   Card,
   CardContent,
@@ -22,8 +15,8 @@ import {
   CardTitle,
 } from "@/src/components/ui/card";
 import { Skeleton } from "@/src/components/ui/skeleton";
-import { Badge } from "@/src/components/ui/badge";
-import { Trophy, Medal, Award } from "lucide-react";
+
+import { Trophy } from "lucide-react";
 import { authClient } from "@/src/lib/auth-client";
 import { PageLayout } from "@/src/components/layout/PageLayout";
 import { TrophyIcon } from "@/src/components/ui/TrophyIcon";
@@ -42,25 +35,7 @@ const LeaderBoardPage = () => {
     enabled: !!session?.user,
   });
 
-  const getRankIcon = (rank: number) => {
-    switch (rank) {
-      case 1:
-        return <Trophy className="h-5 w-5 text-chart-1" />;
-      case 2:
-        return <Medal className="h-5 w-5 text-chart-2" />;
-      case 3:
-        return <Award className="h-5 w-5 text-chart-3" />;
-      default:
-        return <span className="font-bold text-lg">{rank}</span>;
-    }
-  };
-
-  const getRankBadgeVariant = (rank: number) => {
-    if (rank === 1) return "default";
-    if (rank === 2) return "secondary";
-    if (rank === 3) return "outline";
-    return "outline";
-  };
+  
 
   if (isLoading) {
     return (
@@ -110,80 +85,7 @@ const LeaderBoardPage = () => {
   }
 
   return (
-    //   <div className="container mx-auto px-4 py-8">
-    //     <Card>
-    //       <CardHeader>
-    //         <CardTitle className="flex items-center gap-2">
-    //           <Trophy className="h-6 w-6" />
-    //           Team Leaderboard
-    //         </CardTitle>
-    //         <p className="text-sm text-muted-foreground">
-    //           Top performing teams ranked by total points
-    //         </p>
-    //       </CardHeader>
-    //       <CardContent>
-    //         {data && data.length > 0 ? (
-    //           <Table>
-    //             <TableHeader>
-    //               <TableRow>
-    //                 <TableHead className="w-16">Rank</TableHead>
-    //                 <TableHead>Team Name</TableHead>
-    //                 <TableHead className="text-right">Current Points</TableHead>
-    //                 <TableHead className="text-right">Total Points</TableHead>
-    //               </TableRow>
-    //             </TableHeader>
-    //             <TableBody>
-    //               {data.map((team: TeamLeaderboardItem) => {
-    //                 const isUserTeam = userTeam && team.id === userTeam.id;
-    //                 return (
-    //                   <TableRow
-    //                     key={team.id}
-    //                     className={isUserTeam ? "bg-accent/20" : ""}
-    //                   >
-    //                     <TableCell>
-    //                       <div className="flex items-center gap-2">
-    //                         {getRankIcon(team.rank)}
-    //                         <Badge variant={getRankBadgeVariant(team.rank)}>
-    //                           #{team.rank}
-    //                         </Badge>
-    //                       </div>
-    //                     </TableCell>
-    //                     <TableCell className="font-medium">
-    //                       <div className="flex items-center gap-2">
-    //                         {team.name}
-    //                         {isUserTeam && (
-    //                           <Badge
-    //                             variant="default"
-    //                             className="bg-primary text-primary-foreground"
-    //                           >
-    //                             YOU
-    //                           </Badge>
-    //                         )}
-    //                       </div>
-    //                     </TableCell>
-    //                     <TableCell className="text-right">
-    //                       <Badge variant="secondary" className="font-mono">
-    //                         {team.currentPoints.toLocaleString()}
-    //                       </Badge>
-    //                     </TableCell>
-    //                     <TableCell className="text-right">
-    //                       <Badge variant="outline" className="font-mono">
-    //                         {team.pointsEarned.toLocaleString()}
-    //                       </Badge>
-    //                     </TableCell>
-    //                   </TableRow>
-    //                 );
-    //               })}
-    //             </TableBody>
-    //           </Table>
-    //         ) : (
-    //           <div className="text-center py-8 text-muted-foreground">
-    //             No teams found in the leaderboard.
-    //           </div>
-    //         )}
-    //       </CardContent>
-    //     </Card>
-    //   </div>
+    
     <PageLayout watermark="LEADERBOARD" sectionIndex="02">
       <div className="space-y-8">
         {/* Page Header */}
@@ -199,40 +101,46 @@ const LeaderBoardPage = () => {
               </h1>
             </div>
           </div>
-            <div className="font-mono text-sm text-muted-foreground bg-blue-200/70 px-3 py-2 border-brutal">
+          <div className="font-mono text-sm text-muted-foreground bg-blue-200/70 px-3 py-2 border-brutal">
             UPDATED: {new Date().toLocaleTimeString("en-US", { hour12: false })}
-            </div>
+          </div>
         </div>
 
         {/* Leaderboard Table */}
         <div className="border-brutal">
           {/* Header */}
-          <div className="grid grid-cols-[80px_1fr_120px_120px_80px] items-center bg-foreground text-background px-4 py-3">
+          <div className="grid grid-cols-[60px_1fr_80px_60px_60px_60px_80px_80px_50px] items-center bg-foreground text-background px-4 py-3">
             <span className="system-label text-tertiary">RANK</span>
             <span className="system-label text-background/70 pl-4">TEAM</span>
-            <span className="system-label text-secondary text-center">
-              TOKENS
-            </span>
             <span className="system-label text-background/70 text-center">
-              SOLVED
+              TOTAL
             </span>
+            <span className="system-label text-primary text-center">CTF</span>
+            <span className="system-label text-secondary text-center">RDL</span>
+            <span className="system-label text-tertiary text-center">DBG</span>
+            <span className="system-label text-accent text-center">CUR</span>
+            <span className="system-label text-success text-center">TOT</span>
             <span className="system-label text-background/70 text-right">
               Δ
             </span>
           </div>
 
           {/* Rows */}
-          <div >
+          <div>
             {(data ?? []).length > 0 ? (
               (data ?? []).map((entry) => (
                 <LeaderboardRow
                   key={entry.rank}
                   rank={entry.rank}
                   teamName={entry.name}
-                  tokens={entry.currentPoints}
-                  challengesSolved={entry?.questionsSolved}
+                  totalSolved={entry.totalSolved}
+                  questionsSolved={entry.questionsSolved}
+                  riddlesSolved={entry.riddlesSolved}
+                  debugSolved={entry.debugSolved}
+                  currentPoints={entry.currentPoints}
+                  totalPoints={entry.pointsEarned}
                   rankChange={entry.rank}
-                  isCurrentUser={false}
+                  isCurrentUser={userTeam?.id === entry.id}
                 />
               ))
             ) : (

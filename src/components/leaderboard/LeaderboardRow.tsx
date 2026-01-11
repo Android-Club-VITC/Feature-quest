@@ -1,8 +1,12 @@
 interface LeaderboardRowProps {
   rank: number;
   teamName: string;
-  tokens: number;
-  challengesSolved: number;
+  totalSolved: number;
+  questionsSolved: number;
+  riddlesSolved: number;
+  debugSolved: number;
+  currentPoints: number;
+  totalPoints: number;
   rankChange: number;
   isCurrentUser?: boolean;
 }
@@ -10,8 +14,12 @@ interface LeaderboardRowProps {
 export const LeaderboardRow = ({
   rank,
   teamName,
-  tokens,
-  challengesSolved,
+  totalSolved,
+  questionsSolved,
+  riddlesSolved,
+  debugSolved,
+  currentPoints,
+  totalPoints,
   rankChange,
   isCurrentUser = false,
 }: LeaderboardRowProps) => {
@@ -37,7 +45,7 @@ export const LeaderboardRow = ({
   return (
     <div
       className={`
-        grid grid-cols-[80px_1fr_120px_120px_80px] items-center
+        grid grid-cols-[60px_1fr_80px_60px_60px_60px_80px_80px_50px] items-center
         border-b-brutal py-4 px-4 bg-background
         ${isCurrentUser ? "highlight-row bg-primary/5" : ""}
       `}
@@ -59,16 +67,32 @@ export const LeaderboardRow = ({
         )}
       </div>
 
-      <div className="token-block text-xl bg-surface-highlight">{tokens}</div>
+      <div className="font-mono text-lg text-center bg-surface-highlight">
+        {totalSolved}
+      </div>
 
-      <div className="font-mono text-lg text-center">
-        <span className="bg-success/20 text-success px-2 py-1">
-          {challengesSolved}
-        </span>
+      <div className="font-mono text-sm text-center bg-primary/20 text-primary">
+        {questionsSolved}
+      </div>
+
+      <div className="font-mono text-sm text-center bg-secondary/20 text-secondary-foreground">
+        {riddlesSolved}
+      </div>
+
+      <div className="font-mono text-sm text-center bg-tertiary/20 text-tertiary-foreground">
+        {debugSolved}
+      </div>
+
+      <div className="font-mono text-sm text-center bg-accent/20 text-accent">
+        {currentPoints}
+      </div>
+
+      <div className="font-mono text-lg text-center bg-success/20 text-success">
+        {totalPoints}
       </div>
 
       <div
-        className={`font-mono font-bold text-lg text-right ${getRankChangeColor()}`}
+        className={`font-mono font-bold text-sm text-right ${getRankChangeColor()}`}
       >
         {getRankChangeDisplay()}
       </div>

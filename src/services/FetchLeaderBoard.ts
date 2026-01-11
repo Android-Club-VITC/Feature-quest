@@ -5,6 +5,9 @@ export interface TeamLeaderboardItem {
   id: string;
   name: string;
   questionsSolved: number;
+  riddlesSolved: number;
+  debugSolved: number;
+  totalSolved: number;
   pointsEarned: number;
   currentPoints: number;
 }

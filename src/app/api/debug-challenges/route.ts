@@ -11,6 +11,7 @@ export async function GET() {
 
     const debugChallengesWithDetails = debugChallenges.map((challenge) => ({
       id: challenge.id,
+      _id: challenge._id.toString(),
       title: challenge.title,
       description: challenge.description,
       language: challenge.language,

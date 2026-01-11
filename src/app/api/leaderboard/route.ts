@@ -19,6 +19,12 @@ export async function GET() {
       id: team._id.toString(),
       name: team.name,
       questionsSolved: team.solvedQuestions?.length || 0,
+      riddlesSolved: team.solvedRiddles?.length || 0,
+      debugSolved: team.solvedDebugChallenges?.length || 0,
+      totalSolved:
+        (team.solvedQuestions?.length || 0) +
+        (team.solvedRiddles?.length || 0) +
+        (team.solvedDebugChallenges?.length || 0),
       pointsEarned: team.pointsEarned || 0,
       currentPoints: team.currentPoints || 0,
     }));
