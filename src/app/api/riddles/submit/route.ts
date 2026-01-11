@@ -61,8 +61,8 @@ export async function POST(request: Request) {
       return NextResponse.json({ error: "Incorrect answer" }, { status: 400 });
     }
 
-    // Award points - for riddles, award 50 points
-    const pointsAwarded = 50;
+    // Award points - use the riddle's point value
+    const pointsAwarded = riddle.points;
 
     // Update team: add to solvedRiddles, update points
     const newPointsEarned = (team.pointsEarned || 0) + pointsAwarded;
