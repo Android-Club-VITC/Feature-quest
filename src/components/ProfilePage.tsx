@@ -449,7 +449,7 @@ const ProfilePage = ({ user }: { user: User }) => {
                           <AlertDialogTrigger asChild>
                             <Button
                               variant="destructive"
-                              className="border-brutal"
+                              className="border-brutal bg-red-600 hover:bg-red-700"
                             >
                               Delete Team
                             </Button>
