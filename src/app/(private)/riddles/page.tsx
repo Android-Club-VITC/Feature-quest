@@ -11,7 +11,7 @@ import { Input } from "@/src/components/ui/input";
 import { Button } from "@/src/components/ui/button";
 import { Badge } from "@/src/components/ui/badge";
 import { Separator } from "@/src/components/ui/separator";
-import { ChevronDown, ChevronUp } from "lucide-react";
+import { ChevronDown, ChevronUp, Download } from "lucide-react";
 
 interface Riddle {
   id: string;
@@ -304,9 +304,23 @@ const RiddlesPage = () => {
                         {riddle.resources && (
                           <div>
                             <div className="system-label mb-2">RESOURCES</div>
-                            <p className="text-sm leading-relaxed">
-                              {riddle.resources}
-                            </p>
+                            <Button
+                              variant="outline"
+                              size="sm"
+                              asChild
+                              className="h-8"
+                            >
+                              <a
+                                href={riddle.resources}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                download=""
+                                title={riddle.resources}
+                              >
+                                <Download className="w-4 h-4 mr-2" />
+                                Download Resource
+                              </a>
+                            </Button>
                           </div>
                         )}
 
