@@ -6,9 +6,6 @@ import { fetchUserTeam } from "@/src/services/FetchUserTeam";
 import { PageLayout } from "./layout/PageLayout";
 import { TokenIcon } from "./TokenIcon";
 import { useState } from "react";
-import { Question } from "@/src/models/question.model";
-import { Riddle } from "@/src/models/riddle.model";
-import { DebugChallenge } from "@/src/models/debugChallenge.model";
 import { Button } from "./ui/button";
 import {
   Dialog,
@@ -35,6 +32,40 @@ import {
 } from "./ui/alert-dialog";
 import { toast } from "sonner";
 import { Separator } from "./ui/separator";
+
+interface Question {
+  id: string;
+  title: string;
+  description: string;
+  objective?: string;
+  notes?: string;
+  hints: string[];
+  points: number;
+  category: string;
+  resources: string[];
+  solved: boolean;
+}
+
+interface Riddle {
+  id: string;
+  name: string;
+  description: string;
+  points: number;
+  resources?: string;
+  solved: boolean;
+}
+
+interface DebugChallenge {
+  id: string;
+  title: string;
+  language: string;
+  description: string;
+  debugCode: string;
+  sampleInput: string;
+  sampleOutput: string;
+  points: number;
+  solvedBy: { team: string; score: number }[];
+}
 
 interface TeamFeature {
   id: string;
@@ -625,13 +656,13 @@ const ProfilePage = ({ user }: { user: User }) => {
                       questions
                         .filter(
                           (q: Question) =>
-                            q._id &&
+                            q.id &&
                             Array.isArray(team.solvedQuestions) &&
-                            team.solvedQuestions.includes(q._id.toString())
+                            team.solvedQuestions.includes(q.id.toString())
                         )
                         .map((question: Question) => (
                           <div
-                            key={question._id?.toString() || Math.random()}
+                            key={question.id?.toString() || Math.random()}
                             className="flex items-center justify-between p-4 border-brutal bg-background"
                           >
                             <div>
@@ -670,13 +701,13 @@ const ProfilePage = ({ user }: { user: User }) => {
                       riddles
                         .filter(
                           (r: Riddle) =>
-                            r._id &&
+                            r.id &&
                             Array.isArray(team.solvedRiddles) &&
-                            team.solvedRiddles.includes(r._id.toString())
+                            team.solvedRiddles.includes(r.id.toString())
                         )
                         .map((riddle: Riddle) => (
                           <div
-                            key={riddle._id?.toString() || Math.random()}
+                            key={riddle.id?.toString() || Math.random()}
                             className="flex items-center justify-between p-4 border-brutal bg-background"
                           >
                             <div>
