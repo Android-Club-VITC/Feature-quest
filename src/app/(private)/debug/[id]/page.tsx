@@ -22,6 +22,12 @@ interface DebugChallenge {
   solvedBy: { team: string; score: number }[];
 }
 
+const decodeUnicode = (str: string) => {
+  return str.replace(/\\u[\dA-F]{4}/gi, (match) => {
+    return String.fromCharCode(parseInt(match.replace(/\\u/g, ""), 16));
+  });
+};
+
 const DebugChallengePage = () => {
   const params = useParams();
   const id = params.id as string;
@@ -46,7 +52,7 @@ const DebugChallengePage = () => {
 
   useEffect(() => {
     if (challenge) {
-      setCode(challenge.debugCode.replace(/\\n/g, "\n"));
+      setCode(decodeUnicode(challenge.debugCode.replace(/\\n/g, "\n")));
     }
   }, [challenge]);
 
@@ -160,7 +166,11 @@ const DebugChallengePage = () => {
 
               <div className="flex gap-3">
                 <button
-                  onClick={() => setCode(challenge.debugCode)}
+                  onClick={() =>
+                    setCode(
+                      decodeUnicode(challenge.debugCode.replace(/\\n/g, "\n"))
+                    )
+                  }
                   className="btn-secondary"
                 >
                   <RotateCcw size={14} />
