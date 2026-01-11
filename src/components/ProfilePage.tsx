@@ -6,6 +6,9 @@ import { fetchUserTeam } from "@/src/services/FetchUserTeam";
 import { PageLayout } from "./layout/PageLayout";
 import { TokenIcon } from "./TokenIcon";
 import { useState } from "react";
+import { Question } from "@/src/models/question.model";
+import { Riddle } from "@/src/models/riddle.model";
+import { DebugChallenge } from "@/src/models/debugChallenge.model";
 import { Button } from "./ui/button";
 import {
   Dialog,
@@ -619,10 +622,12 @@ const ProfilePage = ({ user }: { user: User }) => {
                 <div className="p-6">
                   <div className="grid gap-4">
                     {questions
-                      .filter((q) => team.solvedQuestions.includes(q.id))
-                      .map((question) => (
+                      .filter((q: Question) =>
+                        team.solvedQuestions.includes(q._id.toString())
+                      )
+                      .map((question: Question) => (
                         <div
-                          key={question.id}
+                          key={question._id.toString()}
                           className="flex items-center justify-between p-4 border-brutal bg-background"
                         >
                           <div>
@@ -654,10 +659,12 @@ const ProfilePage = ({ user }: { user: User }) => {
                 <div className="p-6">
                   <div className="grid gap-4">
                     {riddles
-                      .filter((r) => team.solvedRiddles.includes(r.id))
-                      .map((riddle) => (
+                      .filter((r: Riddle) =>
+                        team.solvedRiddles.includes(r._id.toString())
+                      )
+                      .map((riddle: Riddle) => (
                         <div
-                          key={riddle.id}
+                          key={riddle._id.toString()}
                           className="flex items-center justify-between p-4 border-brutal bg-background"
                         >
                           <div>
@@ -690,10 +697,10 @@ const ProfilePage = ({ user }: { user: User }) => {
                   <div className="p-6">
                     <div className="grid gap-4">
                       {debugChallenges
-                        .filter((dc) =>
-                          team.solvedDebugChallenges.includes(dc._id)
+                        .filter((dc: DebugChallenge) =>
+                          team.solvedDebugChallenges.includes(dc._id.toString())
                         )
-                        .map((challenge) => (
+                        .map((challenge: DebugChallenge) => (
                           <div
                             key={challenge.id}
                             className="flex items-center justify-between p-4 border-brutal bg-background"
