@@ -270,7 +270,7 @@ const RiddlesPage = () => {
                           >
                             {expandedRiddles.includes(riddle.id) ? (
                               <>
-                                HIDE RIDDLE
+                                HIDE
                                 <ChevronUp className="ml-2 h-4 w-4" />
                               </>
                             ) : (
