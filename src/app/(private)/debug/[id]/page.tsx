@@ -140,15 +140,15 @@ const DebugChallengePage = () => {
 
             <div className="mb-6">
               <p className="font-mono text-sm mb-2">SAMPLE INPUT</p>
-              <pre className="bg-muted p-3 border-brutal text-sm">
-                {challenge.sampleInput}
+              <pre className="bg-muted p-3 border-brutal text-sm overflow-x-auto max-w-full">
+                {challenge.sampleInput.replace(/\\n/g, "\n")}
               </pre>
             </div>
 
             <div>
               <p className="font-mono text-sm mb-2">EXPECTED OUTPUT</p>
-              <pre className="bg-muted p-3 border-brutal text-sm">
-                {challenge.sampleOutput}
+              <pre className="bg-muted p-3 border-brutal text-sm overflow-x-auto max-w-full">
+                {challenge.sampleOutput.replace(/\\n/g, "\n")}
               </pre>
             </div>
           </div>
@@ -195,8 +195,8 @@ const DebugChallengePage = () => {
         {output && (
           <div className="border-brutal bg-muted p-6">
             <div className="system-label mb-3">SYSTEM OUTPUT</div>
-            <pre className="font-mono text-sm whitespace-pre-wrap">
-              {output}
+            <pre className="font-mono text-sm whitespace-pre-wrap overflow-x-auto max-w-full">
+              {output.replace(/\\n/g, "\n")}
             </pre>
           </div>
         )}
