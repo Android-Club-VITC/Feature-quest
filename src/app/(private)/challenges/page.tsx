@@ -197,7 +197,7 @@ const ChallengesPage = () => {
 
           <div className="border-brutal bg-background p-6">
             <div className="system-label mb-4">COMPETITION STATUS</div>
-            <div className="grid grid-cols-3 gap-6">
+            <div className="grid grid-cols-4 gap-6">
               <div className="text-center">
                 <div className="font-mono text-3xl font-bold text-primary">
                   {questions.length}
@@ -216,6 +216,12 @@ const ChallengesPage = () => {
                 </div>
                 <div className="system-label mt-2">CURRENT TOKENS</div>
               </div>
+              <div className="text-center">
+                <div className="font-mono text-3xl font-bold text-accent">
+                  {userTeam?.pointsEarned ?? 0}
+                </div>
+                <div className="system-label mt-2">TOTAL TOKENS</div>
+              </div>
             </div>
           </div>
         </div>
@@ -226,9 +232,7 @@ const ChallengesPage = () => {
             <h2 className="font-mono text-lg font-bold uppercase">
               Available Challenges
             </h2>
-            <div className="flex gap-2">
-              
-            </div>
+            <div className="flex gap-2"></div>
           </div>
 
           <div className="border-x-brutal border-b-brutal">
