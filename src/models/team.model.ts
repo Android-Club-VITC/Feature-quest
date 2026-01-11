@@ -15,6 +15,7 @@ export interface Team extends Document {
   currentPoints: number;
   solvedQuestions: mongoose.Types.ObjectId[];
   solvedDebugChallenges: mongoose.Types.ObjectId[];
+  solvedRiddles: mongoose.Types.ObjectId[];
   logoUrl?: string;
   teamleadId: mongoose.Types.ObjectId; // Can be ObjectId string or populated user object
   joinCode?: string;
@@ -30,6 +31,7 @@ export interface PopulatedTeam extends Document {
   currentPoints: number;
   solvedQuestions: mongoose.Types.ObjectId[];
   solvedDebugChallenges: mongoose.Types.ObjectId[];
+  solvedRiddles: mongoose.Types.ObjectId[];
   logoUrl?: string;
   teamleadId: UserRef;
   joinCode?: string;
@@ -52,6 +54,11 @@ const TeamSchema: Schema = new Schema({
     type: [Schema.Types.ObjectId],
     default: [],
     ref: "DebugChallenge",
+  },
+  solvedRiddles: {
+    type: [Schema.Types.ObjectId],
+    default: [],
+    ref: "Riddle",
   },
   logoUrl: { type: String },
   joinCode: { type: String, unique: true, sparse: true },

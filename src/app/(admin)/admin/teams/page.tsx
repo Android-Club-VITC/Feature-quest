@@ -75,6 +75,8 @@ export default function TeamsAdminPage() {
   const [isVerifying, setIsVerifying] = useState(false);
   const [teamToVerify, setTeamToVerify] = useState<Team | null>(null);
   const [teamToUnverify, setTeamToUnverify] = useState<Team | null>(null);
+  const [teamToDelete, setTeamToDelete] = useState<Team | null>(null);
+  const [isDeleting, setIsDeleting] = useState(false);
 
   const fetchTeams = async () => {
     try {
@@ -144,6 +146,30 @@ export default function TeamsAdminPage() {
       toast.error("Failed to update team verification");
     } finally {
       setIsVerifying(false);
+    }
+  };
+
+  const handleDeleteTeam = async (teamId: string) => {
+    setIsDeleting(true);
+    try {
+      const response = await fetch(`/api/admin/teams/${teamId}`, {
+        method: "DELETE",
+      });
+
+      const data = await response.json();
+
+      if (response.ok) {
+        toast.success("Team deleted successfully");
+        fetchTeams();
+        setTeamToDelete(null);
+      } else {
+        toast.error(data.error || "Failed to delete team");
+      }
+    } catch (error) {
+      console.error("Error deleting team:", error);
+      toast.error("Failed to delete team");
+    } finally {
+      setIsDeleting(false);
     }
   };
 
@@ -255,6 +281,13 @@ export default function TeamsAdminPage() {
                               Unverify
                             </Button>
                           )}
+                          <Button
+                            variant="outline"
+                            size="sm"
+                            onClick={() => setTeamToDelete(team)}
+                          >
+                            Delete
+                          </Button>
                         </div>
                       </TableCell>
                     </TableRow>
@@ -410,6 +443,35 @@ export default function TeamsAdminPage() {
               className="bg-destructive hover:bg-destructive/90"
             >
               Unverify Team
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
+
+      {/* Delete Team Confirmation Dialog */}
+      <AlertDialog
+        open={!!teamToDelete}
+        onOpenChange={() => setTeamToDelete(null)}
+      >
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>Delete Team</AlertDialogTitle>
+            <AlertDialogDescription>
+              Are you sure you want to delete the team &quot;
+              {teamToDelete?.name}&quot;? This action cannot be undone. All team
+              members will be removed from the team, and all references to this
+              team will be deleted from questions, debug challenges, and
+              features.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel>Cancel</AlertDialogCancel>
+            <AlertDialogAction
+              onClick={() => teamToDelete && handleDeleteTeam(teamToDelete.id)}
+              className="bg-destructive hover:bg-destructive/90"
+              disabled={isDeleting}
+            >
+              {isDeleting ? "Deleting..." : "Delete Team"}
             </AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>

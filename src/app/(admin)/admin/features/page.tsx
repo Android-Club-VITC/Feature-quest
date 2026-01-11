@@ -661,7 +661,7 @@ export default function AdminFeaturesPage() {
                             )}
                           <Button
                             size="sm"
-                            variant="destructive"
+                            variant="outline"
                             onClick={() => handleDeleteFeature(feature)}
                           >
                             Delete
