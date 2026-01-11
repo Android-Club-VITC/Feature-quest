@@ -79,7 +79,7 @@ const ChallengesPage = () => {
     onSuccess: (data, variables) => {
       queryClient.invalidateQueries({ queryKey: ["questions"] });
       queryClient.invalidateQueries({ queryKey: ["user-team"] });
-      toast.success(`Correct! +${data.points} points awarded!`);
+      toast.success(`Correct! +${data.points} tokens awarded!`);
       // Close the accordion for the solved question
       setExpandedQuestions((prev) =>
         prev.filter((id) => id !== variables.questionId)
@@ -257,7 +257,7 @@ const ChallengesPage = () => {
                           </h3>
                           <div className="flex items-center gap-4 mt-2">
                             <span className="font-mono text-sm">
-                              {question.points} POINTS
+                              {question.points} TOKENS
                             </span>
                           </div>
                         </div>
@@ -294,7 +294,7 @@ const ChallengesPage = () => {
                     <div className="p-6 border-brutal bg-muted">
                       <div className="flex items-center gap-4 mb-6">
                         <span className="font-mono font-bold">
-                          {question.points} POINTS
+                          {question.points} TOKENS
                         </span>
                       </div>
 

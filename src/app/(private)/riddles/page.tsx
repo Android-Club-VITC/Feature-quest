@@ -75,7 +75,7 @@ const RiddlesPage = () => {
     onSuccess: (data, variables) => {
       queryClient.invalidateQueries({ queryKey: ["riddles"] });
       queryClient.invalidateQueries({ queryKey: ["user-team"] });
-      toast.success(`Correct! +${data.points} points awarded!`);
+      toast.success(`Correct! +${data.points} tokens awarded!`);
       // Close the accordion for the solved riddle
       setExpandedRiddles((prev) =>
         prev.filter((id) => id !== variables.riddleId)
@@ -198,7 +198,7 @@ const RiddlesPage = () => {
                 <div className="font-mono text-3xl font-bold text-primary">
                   {riddles.length}
                 </div>
-                <div className="system-label mt-2">TOTAL CHALLENGES</div>
+                <div className="system-label mt-2">TOTAL RIDDLES</div>
               </div>
               <div className="text-center">
                 <div className="font-mono text-3xl font-bold text-success">
@@ -251,7 +251,7 @@ const RiddlesPage = () => {
                             {riddle.name}
                           </h3>
                           <div className="flex items-center gap-4 mt-2">
-                            <span className="font-mono text-sm">50 POINTS</span>
+                            <span className="font-mono text-sm">50 TOKENS</span>
                           </div>
                         </div>
                       </div>
@@ -286,7 +286,7 @@ const RiddlesPage = () => {
                   {expandedRiddles.includes(riddle.id) && (
                     <div className="p-6 border-brutal bg-muted">
                       <div className="flex items-center gap-4 mb-6">
-                        <span className="font-mono font-bold">50 POINTS</span>
+                        <span className="font-mono font-bold">50 TOKENS</span>
                       </div>
 
                       <div className="space-y-6">

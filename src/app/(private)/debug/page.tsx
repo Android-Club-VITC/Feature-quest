@@ -86,7 +86,7 @@ const DebugPage = () => {
               <div className="font-mono text-3xl font-bold text-primary">
                 {debugChallenges.length}
               </div>
-              <div className="system-label mt-2">TOTAL CHALLENGES</div>
+              <div className="system-label mt-2">TOTAL DEBUG CHALLENGES</div>
             </div>
             <div className="text-center">
               <div className="font-mono text-3xl font-bold text-success">
@@ -116,7 +116,7 @@ const DebugPage = () => {
         {/* STATUS BAR */}
         <div className="border-brutal bg-[#ff6b35] text-black px-6 py-4 flex items-center justify-between">
           <h2 className="font-mono text-xl font-bold uppercase tracking-wide">
-            Available Challenges
+            Available DEBUG Challenges
           </h2>
         </div>
 
@@ -178,7 +178,7 @@ const DebugPage = () => {
                           )}
                         </div>
                         <span className="text-xs text-muted-foreground">
-                          {challenge.language} • {challenge.points} POINTS
+                          {challenge.language} • {challenge.points} TOKENS
                         </span>
                       </div>
                     </div>

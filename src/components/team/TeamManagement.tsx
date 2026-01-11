@@ -213,7 +213,7 @@ export function TeamManagement() {
                   </Badge>
                   <span className="text-sm text-muted-foreground">
                     Current: {team.currentPoints} | Total: {team.pointsEarned}{" "}
-                    points
+                    tokens
                   </span>
                 </div>
               </div>

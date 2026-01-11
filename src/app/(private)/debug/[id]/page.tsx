@@ -72,7 +72,7 @@ const DebugChallengePage = () => {
         queryClient.invalidateQueries({ queryKey: ["debug-challenge", id] });
 
         setOutput(
-          `SUCCESS\n\nSIMILARITY: ${similarity}%\nPOINTS: ${earned}/${max}`
+          `SUCCESS\n\nSIMILARITY: ${similarity}%\nTOKENS: ${earned}/${max}`
         );
       } else {
         setOutput(`FAILED\n\n${result.testcases?.reason || result.error}`);
@@ -114,7 +114,7 @@ const DebugChallengePage = () => {
             <div className="font-mono text-3xl font-bold">
               {challenge.points}
             </div>
-            <div className="system-label mt-2">POINTS</div>
+            <div className="system-label mt-2">TOKENS</div>
           </div>
 
           <div className="p-6 text-center border-r-brutal">
