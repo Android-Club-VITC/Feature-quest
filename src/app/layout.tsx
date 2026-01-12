@@ -11,7 +11,10 @@ const geistMono = Geist_Mono({
   variable: "--font-geist-mono",
   subsets: ["latin"],
 });
-
+export const metadata = {
+  title: "FEATURE QUEST | ANDROID CLUB",
+  description: "Discover and Vote on the Next Big Android Features",
+};
 export default function RootLayout({
   children,
 }: Readonly<{
