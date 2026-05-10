@@ -1,6 +1,6 @@
-# Club Management System
+# Feature Quest Website
 
-A comprehensive team management and competition platform built with Next.js, TypeScript, and MongoDB.
+
 
 ## Features
 
